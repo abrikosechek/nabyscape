@@ -40,7 +40,7 @@ public sealed partial class OverlayWindow
     private string? peekFilePath;
     private string? peekShelfArtPath;
     private readonly Image peekShelfArt=new(){Width=44,Height=44,Stretch=Stretch.Uniform,Margin=new(0,0,12,0),Visibility=Visibility.Collapsed};
-    private bool PeekInteractionActive=>OwnedPopupOpen || dockEditing || peekDragging || peekTouching || peekSeeking || peekNote?.IsKeyboardFocusWithin==true;
+    private bool PeekInteractionActive=>OwnedPopupOpen || dockEditing || peekDragging || peekTouching || peekSeeking || (IsMouseCaptureWithin && Mouse.LeftButton==MouseButtonState.Pressed) || peekNote?.IsKeyboardFocusWithin==true;
     internal string PeekPage=>peekId;
     internal string[] HoverDeckIds=>PeekPages();
     internal bool PeekTabSafe=>peekViews.Where(pair=>pair.Key!=peekId).All(pair=>KeyboardNavigation.GetTabNavigation(pair.Value)==KeyboardNavigationMode.None);
@@ -78,7 +78,7 @@ public sealed partial class OverlayWindow
         var handle=new Thumb{Width=18,Height=22,Cursor=Cursors.SizeAll,Background=Brushes.Transparent,ToolTip="Drag to detach this preview"};var grip=new FrameworkElementFactory(typeof(Border));grip.SetValue(WidthProperty,12d);grip.SetValue(HeightProperty,3d);grip.SetValue(Border.CornerRadiusProperty,new CornerRadius(1.5));grip.SetValue(Border.BackgroundProperty,UI.Brush("#8B8D94"));handle.Template=new ControlTemplate(typeof(Thumb)){VisualTree=grip};UI.Named(handle,"Drag preview out");Point detachStart=default;bool detached=false;handle.DragStarted+=(_,_)=>{detachStart=Mouse.GetPosition(this);detached=false;};handle.DragDelta+=(_,_)=>{if(!detached && (Mouse.GetPosition(this)-detachStart).Length>10){detached=true;var location=PointToScreen(Mouse.GetPosition(this));var kind=peekId;handle.CancelDrag();Collapse();app.Previews?.OpenAt(kind,location,true);}};detachTools.Children.Add(handle);
         var detach=PlainPeekButton("Detach preview",()=>{var location=PointToScreen(new Point((ActualWidth-PeekWidth)/2+24,app.Settings.Height+24));var kind=peekId;Collapse();app.Previews?.OpenAt(kind,location,false);});detach.Content="Detach";detach.FontSize=10;detach.Width=52;detachTools.Children.Add(detach);Grid.SetColumn(detachTools,3);footer.Children.Add(detachTools);detachTools.Tag="detach";
         Grid.SetRow(footer,1);peekPanel.Children.Add(footer);visuals.Children.Add(peekPanel);
-        peekPanel.Focusable=true;peekPanel.PreviewMouseLeftButtonDown+=(_,e)=>{if(peeking){PinPeek();Activate();if(!PeekGestureBlocked(e.OriginalSource as DependencyObject))peekPanel.Focus();}};
+        peekPanel.Focusable=true;peekPanel.PreviewMouseLeftButtonDown+=(_,e)=>{var source=e.OriginalSource as DependencyObject;if(!peeking || RangeAt(source)!=null)return;Activate();if(!PeekGestureBlocked(source))peekPanel.Focus();};
         peekViewport.PreviewTouchDown+=(_,e)=>peekTouchBlocked=PeekGestureBlocked(e.OriginalSource as DependencyObject);
         peekViewport.PreviewMouseLeftButtonDown+=(_,e)=>{if(PeekGestureBlocked(e.OriginalSource as DependencyObject))return;peekSuppressClick=false;peekDown=e.GetPosition(peekViewport);peekDragOrigin=peekMoves[peekId].X;};
         peekViewport.PreviewMouseMove+=(_,e)=>
@@ -184,7 +184,8 @@ public sealed partial class OverlayWindow
         peekPanel.Width=peekViewport.Width=safe.Width;peekPanel.Height=safe.Height;
         peekPanel.Margin=new(0,safe.Top,0,0);
         // The open view fills its safe height (minus the footer) instead of a fixed 124 px strip.
-        double contentHeight=peekDetailed?Math.Max(124,safe.Height-24):Math.Min(64,safe.Height);
+        double contentHeight=peekDetailed?Math.Max(64,safe.Height-24):Math.Min(64,safe.Height);
+        CompactPeekPages(contentHeight<124);
         peekFooter.ColumnDefinitions[0].Width=new(peekDetailed && safe.Width>=270?50:0);peekPageName.Visibility=safe.Width>=270?Visibility.Visible:Visibility.Collapsed;
         bool detachable=app.Settings.DetachablePreviews && peekId is "media" or "timer" or "focus" or "stopwatch" or "calendar" or "notes" or "files" or "system";peekFooter.ColumnDefinitions[3].Width=new(detachable?74:0);foreach(FrameworkElement child in peekFooter.Children)if(child.Tag as string=="detach")child.Visibility=detachable?Visibility.Visible:Visibility.Collapsed;
         foreach(var dot in peekDots.Values)dot.Width=Math.Min(14,Math.Max(7,(safe.Width-48-(app.Settings.DetachablePreviews?74:0)-(safe.Width>=270?50:0))/Math.Max(1,PeekPages().Length)));peekViewport.Height=contentHeight;peekPanel.RowDefinitions[0].Height=new(contentHeight);
@@ -192,10 +193,10 @@ public sealed partial class OverlayWindow
         foreach(var pair in peekViews)
         {
             pair.Value.Width=safe.Width;pair.Value.Height=contentHeight;
-            if(pair.Key is "timer" or "focus" && pair.Value is Grid clock){clock.RowDefinitions[0].Height=new(peekDetailed?24:18);clock.RowDefinitions[1].Height=new(peekDetailed?48:46);}
             if(pair.Value is Panel page)foreach(FrameworkElement child in page.Children)
             {
-                bool primary=pair.Key=="media"?Grid.GetRow(child)==0:pair.Key is "timer" or "focus"?Grid.GetRow(child)<2:page.Children.IndexOf(child)<(pair.Key=="notes"?1:2);
+                if(pair.Key is "timer" or "focus")continue;
+                bool primary=pair.Key=="media"?Grid.GetRow(child)==0:page.Children.IndexOf(child)<(pair.Key=="notes"?1:2);
                 if(!primary){if(!peekDetailed)child.Visibility=Visibility.Hidden;else if(child.Visibility==Visibility.Hidden)child.Visibility=Visibility.Visible;}
             }
         }
@@ -203,6 +204,18 @@ public sealed partial class OverlayWindow
         peekTrackPrevious.Visibility=peekTrackNext.Visibility=Visibility.Visible;
         if(peekViews["media"] is Grid media && media.Children.OfType<Grid>().LastOrDefault() is Grid controls)
         {bool narrow=safe.Width<260;controls.ColumnDefinitions[0].Width=new(narrow?0:34);controls.ColumnDefinitions[1].Width=new(narrow?0:34);peekTrackPrevious.Visibility=peekTrackNext.Visibility=narrow?Visibility.Collapsed:Visibility.Visible;}
+    }
+    // Squeezes the fixed rows of the media and note pages when the open view is low.
+    private void CompactPeekPages(bool compactPages)
+    {
+        if(peekMedia.RowDefinitions.Count==4)
+        {
+            double[] rows=compactPages?new double[]{44,14,16,28}:new double[]{56,18,18,32};
+            for(int i=0;i<4;i++)peekMedia.RowDefinitions[i].Height=new(rows[i]);
+            if(peekCoverFrame!=null)peekCoverFrame.LayoutTransform=compactPages?new ScaleTransform(44/56d,44/56d):Transform.Identity;
+            peekProgress.Margin=new(0,compactPages?6:12,0,0);
+        }
+        if(peekNote!=null)peekNote.Height=compactPages?42:53;
     }
     internal void OpenPeekPage()
     {

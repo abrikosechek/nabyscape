@@ -28,6 +28,7 @@ public sealed partial class OverlayWindow
     private readonly TranslateTransform peekArtSlide=new();
     private readonly System.Windows.Controls.Grid peekCoverContent=new();
     private FrameworkElement peekFallback=null!;
+    private FrameworkElement? peekCoverFrame;
     private readonly ActivityVisual peekWave=new(){Width=58,Height=16,WaveOnly=true};
     private Button? peekPlay;
     private readonly Slider seekSlider=new(){Minimum=0,Maximum=1,TickFrequency=.001,SmallChange=.01,LargeChange=.05,IsMoveToPointEnabled=true,Height=24,Margin=new(0)};
@@ -79,7 +80,9 @@ public sealed partial class OverlayWindow
             leaveDelay.Stop();if(!(peeking || TuckRequested) || (peeking && peekPinned) || AssistantReplyVisible || PointerInside() || fileDragActive)return;
             // A drop-down hanging outside the panel keeps it open; collapse once it closes with the pointer outside.
             if(OwnedPopupOpen){leaveDelay.Start();return;}
-            if(!PeekInteractionActive)Collapse();
+            // Mid-drag or in an editor: look again shortly instead of staying open forever.
+            if(PeekInteractionActive){leaveDelay.Start();return;}
+            CollapseOnLeave();
         };
         peekMedia.HorizontalAlignment=HorizontalAlignment.Center;peekMedia.VerticalAlignment=VerticalAlignment.Top;peekMedia.Width=286;peekMedia.Height=100;peekMedia.Margin=new(0);
         peekMedia.RowDefinitions.Add(new(){Height=new GridLength(56)});peekMedia.RowDefinitions.Add(new(){Height=new GridLength(18)});peekMedia.RowDefinitions.Add(new(){Height=new GridLength(18)});
@@ -87,7 +90,7 @@ public sealed partial class OverlayWindow
         peekArt.RenderTransform=peekArtSlide;
         peekCoverContent.Children.Add(WrapArtwork(peekArt));peekFallback=Icons.Create("activity",28);peekCoverContent.Children.Add(peekFallback);
         var cover=new Border{CornerRadius=new(14),Child=peekCoverContent,Background=UI.Brush("#16FFFFFF"),Width=56,Height=56,Margin=new(0,0,16,0)};
-        cover.Clip=new RectangleGeometry(new Rect(0,0,56,56),14,14);peekMedia.Children.Add(cover);
+        cover.Clip=new RectangleGeometry(new Rect(0,0,56,56),14,14);peekMedia.Children.Add(cover);peekCoverFrame=cover;
         peekTitle.FontSize=15;peekSubtitle.FontSize=12;peekSubtitle.Margin=new(0,6,0,0);
         peekTitle.TextWrapping=TextWrapping.NoWrap;peekTitle.TextTrimming=TextTrimming.CharacterEllipsis;peekTitle.FontWeight=FontWeights.SemiBold;
         peekSubtitle.TextWrapping=TextWrapping.NoWrap;peekSubtitle.TextTrimming=TextTrimming.CharacterEllipsis;
@@ -116,6 +119,10 @@ public sealed partial class OverlayWindow
         seekDelay.Tick+=async(_,_)=>{seekDelay.Stop();await app.Media.Seek(seekSlider.Value);};
         InitializeMediaTimeline();
     }
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr window);
+    // A click on a button activates the island; hand the keyboard back to the previous app when the pointer leaves.
+    private void CollapseOnLeave()
+    {bool hadKeyboard=IsActive && !DiagnosticRun;Collapse();if(hadKeyboard && lastExternalForeground!=IntPtr.Zero)SetForegroundWindow(lastExternalForeground);}
     private void StopHoverTimers(){hoverDelay.Stop();leaveDelay.Stop();detailDelay.Stop();assistantHover.Stop();}
     internal void PreviewActivity()
     {

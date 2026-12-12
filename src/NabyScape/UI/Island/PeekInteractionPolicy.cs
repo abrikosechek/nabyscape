@@ -32,7 +32,9 @@ internal static class PeekLayout
     internal static Rect SafeBounds(double width,double height,double radius,bool notch)
     {
         var geometry=IslandGeometry.Create(width,height,radius,notch);
-        double top=16,bottom=height-20,inset=32;
+        // A low open view gives its margins back to the page content.
+        bool low=height is >120 and <170;
+        double top=low?10:16,bottom=height-(low?12:20),inset=32;
         while(inset<width/2-1 && (!geometry.FillContains(new Point(inset,top)) || !geometry.FillContains(new Point(inset,bottom))))inset++;
         return new Rect(inset,top,Math.Max(1,width-2*inset),Math.Max(1,bottom-top));
     }
