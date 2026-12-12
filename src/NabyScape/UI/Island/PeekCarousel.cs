@@ -13,6 +13,10 @@ namespace NabyScape;
 public sealed partial class OverlayWindow
 {
     private double PeekExpandedHeight=>app.Settings.HoverHeight;
+    // A new track announces itself with the cover row only; hovering opens the full view.
+    private const double PeekCompactHeight=108;
+    private double PeekHeight=>peekDetailed?PeekExpandedHeight:PeekCompactHeight;
+    private bool CompactAutoPreview=>automaticPreview && PeekAlias(previewKind)=="media" && PeekPages().Contains("media");
     private double PeekSurfaceWidth=>Math.Min(app.Settings.HoverWidth,IslandScreen.WorkingArea.Width/Native.Scale(IslandScreen)-24);
     private double WindowHostWidth {get{double scale=Native.Scale(IslandScreen);return Math.Ceiling(Math.Max(Math.Max(expandedWidth,app.Settings.Width),PeekSurfaceWidth)*scale)/scale;}}
     private double PeekWidth=>PeekSurfaceWidth-64;
@@ -182,12 +186,14 @@ public sealed partial class OverlayWindow
     private void ApplyPeekGeometry()
     {
         if(assistantPeeking){LayoutAssistantPeek();return;}
-        double height=peekDetailed?PeekExpandedHeight:100;
+        double height=PeekHeight;
+        // The compact view keeps only the cover row: the seek strip, times and volume rows collapse.
+        if(peekMedia.RowDefinitions.Count>3){peekMedia.RowDefinitions[1].Height=peekMedia.RowDefinitions[2].Height=new(peekDetailed?22:0);peekMedia.RowDefinitions[3].Height=new(peekDetailed?40:0);}
         var safe=PeekLayout.SafeBounds(PeekSurfaceWidth,height,app.Settings.Radius,surface.Notch);
         peekPanel.Width=peekViewport.Width=safe.Width;peekPanel.Height=safe.Height;
         peekPanel.Margin=new(0,safe.Top,0,0);
         // The open view fills its safe height (minus the footer) instead of a fixed 124 px strip.
-        double contentHeight=peekDetailed?Math.Max(64,safe.Height-24):Math.Min(64,safe.Height);
+        double contentHeight=peekDetailed?Math.Max(64,safe.Height-24):Math.Min(72,safe.Height);
         bool detachable=app.Settings.DetachablePreviews && peekId is "media" or "timer" or "focus" or "stopwatch" or "calendar" or "notes" or "files" or "system";peekFooter.ColumnDefinitions[2].Width=new(detachable?74:0);foreach(FrameworkElement child in peekFooter.Children)if(child.Tag as string=="detach")child.Visibility=detachable?Visibility.Visible:Visibility.Collapsed;
         foreach(var dot in peekDots.Values)dot.Width=Math.Min(22,Math.Max(12,(safe.Width-86-(app.Settings.DetachablePreviews?74:0))/Math.Max(1,PeekPages().Length)));peekViewport.Height=contentHeight;peekPanel.RowDefinitions[0].Height=new(contentHeight);
         peekPanel.RowDefinitions[1].Height=new(peekDetailed?24:0);peekFooter.Visibility=peekDetailed?Visibility.Visible:Visibility.Collapsed;

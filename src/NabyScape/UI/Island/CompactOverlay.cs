@@ -72,7 +72,7 @@ public sealed partial class OverlayWindow
             // delay immediately, without constructing controls on the input path.
             if(!DiagnosticRun && !app.Quitting && app.Settings.HoverPeek && app.Settings.CompactLayout)EnsurePeekDeck();
         }));
-        root.MouseEnter+=(_,_)=>{if(DiagnosticRun)return;if(IsTucked){RevealTuckedPreview();return;}leaveDelay.Stop();if(peeking){automaticPreview=false;activityDismiss.Stop();}else{previewKind=activityTitle=activityDetail="";}if(HoverCanOpen)hoverDelay.Start();};
+        root.MouseEnter+=(_,_)=>{if(DiagnosticRun)return;if(IsTucked){RevealTuckedPreview();return;}leaveDelay.Stop();if(peeking){automaticPreview=false;activityDismiss.Stop();if(!peekDetailed)PromotePeek();}else{previewKind=activityTitle=activityDetail="";}if(HoverCanOpen)hoverDelay.Start();};
         // MouseEnter fires once per visit. If that attempt did not open the island, the next movement tries again.
         root.MouseMove+=(_,_)=>{if(DiagnosticRun || hoverBlocked || hoverDelay.IsEnabled || peeking || expanded)return;if(IsTucked)RevealTuckedPreview();else if(HoverCanOpen)hoverDelay.Start();};
         root.MouseLeave+=(_,_)=>{if(DiagnosticRun)return;hoverBlocked=false;hoverDelay.Stop();if(peeking || TuckRequested)leaveDelay.Start();};
@@ -142,12 +142,12 @@ public sealed partial class OverlayWindow
         if(app.Notifications.Current!=null && !expanded && !peeking && !fileDragActive && !userHidden){OpenNotice();return;}
         if(PeekPages().Length==0 || (!app.Settings.CompactLayout && !tuckPreview && !fileDragActive) || (!app.Settings.HoverPeek && !automaticPreview && !tuckPreview && !fileDragActive) || expanded || peeking || userHidden || (TuckRequested && !tuckPreview && !fileDragActive))return;
         // Two-state island: hover opens the full view at once; there is no first, shorter stage.
-        peeking=true;peekPinned=false;RefreshNoticeEdge();SyncAssistantVisibility();Show();Dimensions();ConfigurePerformance();peekDetailed=true;detailDelay.Stop();
+        peeking=true;peekPinned=false;RefreshNoticeEdge();SyncAssistantVisibility();Show();Dimensions();ConfigurePerformance();peekDetailed=!CompactAutoPreview;detailDelay.Stop();
         scroll.Visibility=Visibility.Collapsed;compact.IsHitTestVisible=false;Motion.Fade(compact,0,140);
         PreparePeekDeck();
         peekPanel.Visibility=Visibility.Visible;peekPanel.IsHitTestVisible=true;Motion.Enter(peekPanel,-10);
         motion.Go(surface,IslandSurface.SurfaceWidthProperty,PeekSurfaceWidth,OpenMs);
-        motion.Go(surface,IslandSurface.SurfaceHeightProperty,peekDetailed?PeekExpandedHeight:100,OpenMs);motion.Go(surface,IslandSurface.GlassLiftProperty,1,OpenMs);motion.OnComplete(()=>{});UpdatePeek();WakeLiveRendering();
+        motion.Go(surface,IslandSurface.SurfaceHeightProperty,PeekHeight,OpenMs);motion.Go(surface,IslandSurface.GlassLiftProperty,1,OpenMs);motion.OnComplete(()=>{});UpdatePeek();WakeLiveRendering();
     }
     private void UpdatePeek()
     {

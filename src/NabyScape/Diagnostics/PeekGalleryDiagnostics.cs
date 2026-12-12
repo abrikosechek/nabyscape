@@ -26,7 +26,13 @@ internal static class PeekGalleryDiagnostics
         }
         app.Session.Timer.Start(300,DateTimeOffset.UtcNow.AddSeconds(-95));app.Session.Focus.Start(1500,DateTimeOffset.UtcNow.AddSeconds(-600),"work");app.SaveSession();
         island.SelectPeek("timer");await Task.Delay(400);island.UpdateLayout();Capture(island,Path.Combine(directory,"peek-timer-running.png"));
-        app.Session.Timer.Reset();app.Session.Focus.Reset();
+        app.Session.Timer.Reset();app.Session.Focus.Reset();app.SaveSession();
+        island.Collapse();await Task.Delay(300);s.SmartActivities=true;
+        app.Media.DiagnosticFixture=true;app.Media.DiagnosticPlayback(true);island.TestAutomaticTrack();await Task.Delay(400);island.UpdateLayout();
+        check("A new track previews the cover row only",island.IsPeeking && !island.PeekDetailed && island.PaintedHeight<s.HoverHeight);
+        Capture(island,Path.Combine(directory,"peek-auto-media.png"));
+        island.Collapse();island.PreviewActivity();await Task.Delay(400);island.UpdateLayout();
+        check("Hover after an automatic preview opens the full view",island.PeekDetailed);Capture(island,Path.Combine(directory,"peek-after-auto.png"));
     }
     private static void Capture(OverlayWindow island,string path)
     {

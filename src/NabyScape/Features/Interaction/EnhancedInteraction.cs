@@ -49,6 +49,7 @@ public sealed partial class OverlayWindow
     internal string HotkeyError {get;private set;}="";
     internal bool HasGlobalHotkey=>hotkeyRegistered;
     internal void TestAutomaticActivity()=>AutomaticActivity("timer","Test timer","Diagnostics profile only");
+    internal void TestAutomaticTrack()=>AutomaticActivity("media","","");
     [DllImport("user32.dll",SetLastError=true)] private static extern bool RegisterHotKey(IntPtr window,int id,uint modifiers,uint key);
     [DllImport("user32.dll")] private static extern bool UnregisterHotKey(IntPtr window,int id);
     private void InitializeEnhancements()
@@ -91,7 +92,7 @@ public sealed partial class OverlayWindow
         if(!WidgetOn(kind) || kind=="media" && !MediaPreviewPolicy.AllowAutomatic(app.Settings,app.Media.Selected?.SourceAppUserModelId))return;
         if(!DiagnosticRun && app.Settings.HideFullscreen && Native.FullscreenOn(Native.ChooseScreen(app.Settings),hwnd))return;
         previewKind=kind;activityTitle=heading;activityDetail=detail;automaticPreview=true;
-        if(!peeking)PreviewActivity();else{peekId=PeekAlias(kind);LayoutPeek(0,false);UpdatePeek();}activityDismiss.Stop();activityDismiss.Start();
+        if(!peeking)PreviewActivity();else{peekId=PeekAlias(kind);peekDetailed=!CompactAutoPreview;LayoutPeek(0,false);UpdatePeek();motion.Go(surface,IslandSurface.SurfaceHeightProperty,PeekHeight,app.Settings.AnimationMs);}activityDismiss.Stop();activityDismiss.Start();
     }
     private void CheckSmartActivities()
     {
