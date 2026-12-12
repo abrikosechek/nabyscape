@@ -89,12 +89,15 @@ public sealed partial class OverlayWindow : Window
     });
     internal void RefreshRuntimeDisplay(){if(DiagnosticRun || displayRecoveryDisposed)return;ApplySettings();ReflowDisplay();ConfigureDisplayFollow();CheckEnvironment();}
     private double PanelFramePadding=>app.Settings.CompactLayout && !assistantOpen && !commandOpen?44:26;
+    private bool TwoStateRoom=>app.Settings.TwoStateIsland && !assistantOpen && !VoiceRoomOpen;
     private bool VoiceRoomOpen=>app.Settings.CompactLayout && !assistantOpen && !commandOpen && activePage=="voice";
     private void Dimensions(bool contentChanged=false)
     {
         UpdateAmbientMotion();
         var screen=Native.ChooseScreen(app.Settings);var scale=Native.Scale(screen);
         expandedWidth=assistantOpen || VoiceRoomOpen?AssistantView.PanelSize(app.Settings,VoiceRoomOpen).Width:MediaLyricsLayout.Width(app.Settings,screen.WorkingArea.Width/scale-24,ShowLyricsLayout);
+        // Two-state island: pages and commands opened from the island keep the island's open-view size.
+        if(TwoStateRoom)expandedWidth=PeekSurfaceWidth;
         double available=screen.WorkingArea.Height/scale-16;
         bodyWidth=Math.Max(140,(expandedWidth-app.Settings.PanelPadding*2)/app.Settings.PanelScale);
         body.Width=bodyWidth;
@@ -117,6 +120,7 @@ public sealed partial class OverlayWindow : Window
             }
             desired=Math.Clamp(contentHeight*app.Settings.PanelScale+PanelFramePadding,184,app.Settings.PanelMaxHeight);
         }
+        if(TwoStateRoom)desired=Math.Min(desired,app.Settings.HoverHeight);
         expandedHeight=Math.Max(app.Settings.Height,Math.Min(desired,available));
         scroll.Width=expandedWidth-app.Settings.PanelPadding*2;scroll.Height=Math.Max(0,expandedHeight-PanelFramePadding);scroll.Margin=new(0,PanelFramePadding==44?20:10,0,0);
         SizeVoiceViewport();

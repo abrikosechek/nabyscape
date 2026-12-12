@@ -14,6 +14,9 @@ public sealed partial class OverlayWindow
 {
     private bool peeking,peekPinned;
     internal bool IsPeekPinned=>peekPinned;
+    private readonly TextBlock roomTitle=UI.Caption("",12);
+    // Leaves a page opened from the hover view and returns to the pinned island view.
+    private void ReturnToPeek(){if(!expanded)return;string page=peekId;Collapse();OpenPinnedPeek();if(peeking && PeekPages().Contains(page))SelectPeek(page);}
     private string activePage="media";
     private readonly Dictionary<string,FrameworkElement> compactPages=new();
     private readonly Dictionary<string,Button> compactTabs=new();
@@ -162,6 +165,22 @@ public sealed partial class OverlayWindow
         var launcher=AssistantLauncher();launcher.HorizontalAlignment=HorizontalAlignment.Left;navigation.Children.Add(launcher);
         var settings=Icons.Button("settings","Settings",app.ShowSettings,false,28);settings.Margin=new(4,0,0,0);settings.Background=Brushes.Transparent;
         var trailing=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};trailing.Children.Add(NotificationBell(28));trailing.Children.Add(settings);Grid.SetColumn(trailing,2);navigation.Children.Add(trailing);
+        if(app.Settings.TwoStateIsland)
+        {
+            // Two-state island: a page opened from the hover view shows a single page with a way back, not the old merged tab strip.
+            var back=UI.Button("‹ "+Localization.Text("Back"),ReturnToPeek);back.Padding=new(8,4,8,4);back.FontSize=11;back.MinHeight=28;back.Background=Brushes.Transparent;back.HorizontalAlignment=HorizontalAlignment.Left;UI.Named(back,"Back to the island view");
+            roomTitle.FontSize=12;roomTitle.FontWeight=FontWeights.SemiBold;roomTitle.VerticalAlignment=VerticalAlignment.Center;roomTitle.HorizontalAlignment=HorizontalAlignment.Center;roomTitle.Text=PageName(activePage);
+            var middle=new Grid();middle.Children.Add(roomTitle);Grid.SetColumn(middle,1);navigation.Children.Add(middle);
+            navigation.Children.Remove(launcher);navigation.Children.Add(back);
+            body.Children.Add(navigation);body.Children.Add(compactPageHost);
+            foreach(string page in PanelWidgets.Select(w=>PageFor(w.Id)).Distinct())
+            {FrameworkElement view;if(page==activePage)view=BuildCompactPage(page);else{view=new Border();pendingCompactPages.Add(page);}view.Visibility=Visibility.Collapsed;compactPages[page]=view;compactPageHost.Children.Add(view);}
+            if(!compactPages.ContainsKey(activePage) && Settings.ToolNames.ContainsKey(activePage)){var tool=new StackPanel{Visibility=Visibility.Collapsed};compactPages[activePage]=tool;compactPageHost.Children.Add(tool);}
+            if(compactPages.Count==0){var none=UI.Caption("Enable widgets in Settings.",12,UI.Muted);compactPages["media"]=none;compactPageHost.Children.Add(none);}
+            var room=new Border{Visibility=Visibility.Collapsed};pendingCompactPages.Add("mixer");compactPages["mixer"]=room;compactPageHost.Children.Add(room);
+            if(!compactPages.ContainsKey(activePage))activePage=compactPages.Keys.FirstOrDefault()??"media";
+            SelectPage(activePage,false);return;
+        }
         int categoryCount=Math.Max(1,PanelWidgets.Select(w=>PageFor(w.Id)).Distinct().Count());
         var tabRow=new System.Windows.Controls.Primitives.UniformGrid{Columns=categoryCount,Rows=1,Width=categoryCount*18,HorizontalAlignment=HorizontalAlignment.Center};var navScroll=new ScrollViewer{Content=tabRow,HorizontalScrollBarVisibility=ScrollBarVisibility.Hidden,VerticalScrollBarVisibility=ScrollBarVisibility.Disabled,HorizontalContentAlignment=HorizontalAlignment.Center};Grid.SetColumn(navScroll,1);KeyboardNavigation.SetDirectionalNavigation(tabRow,KeyboardNavigationMode.Cycle);navScroll.PanningMode=PanningMode.HorizontalOnly;navScroll.ToolTip=Localization.Text("Panel navigation · scroll for more panels");navScroll.PreviewMouseWheel+=(_,e)=>{if(navScroll.ScrollableWidth>0){navScroll.ScrollToHorizontalOffset(navScroll.HorizontalOffset-e.Delta*.5);e.Handled=true;}};navigation.Children.Add(navScroll);body.Children.Add(navigation);body.Children.Add(compactPageHost);
         bodyReflow.Add(()=>
@@ -192,7 +211,7 @@ public sealed partial class OverlayWindow
             if(toolsContent.Parent is Panel owner)owner.Children.Remove(toolsContent);
             ((Panel)compactPages[page]).Children.Add(toolsContent);RefreshTools();
         }
-        scroll.VerticalScrollBarVisibility=ScrollBarVisibility.Hidden;
+        scroll.VerticalScrollBarVisibility=ScrollBarVisibility.Hidden;roomTitle.Text=PageName(page);
         foreach(var entry in compactPages){entry.Value.Visibility=entry.Key==page?Visibility.Visible:Visibility.Collapsed;}
         UpdateSystemMonitor();
         foreach(var entry in compactTabs){entry.Value.Background=entry.Key==(page=="mixer"?"media":page)?UI.Brush(IslandPalette.SelectionFill(app.Settings)):Brushes.Transparent;entry.Value.Foreground=entry.Key==(page=="mixer"?"media":page)?UI.ContrastText(IslandPalette.SelectionFill(app.Settings)):UI.Muted;StyleCategory(entry.Value,entry.Key,entry.Key==(page=="mixer"?"media":page));}
