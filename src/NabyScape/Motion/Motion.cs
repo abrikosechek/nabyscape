@@ -42,6 +42,17 @@ internal static class Motion
         }
         else completed?.Invoke();
     }
+    // Fades an element in after a short hold. A delayed Fade would show it at full opacity until it starts.
+    public static void Appear(UIElement element,double hold,double milliseconds)
+    {
+        element.BeginAnimation(UIElement.OpacityProperty,null);
+        if(!Enabled || element.Opacity<=0)return;
+        var animation=new DoubleAnimationUsingKeyFrames{FillBehavior=FillBehavior.Stop};
+        animation.KeyFrames.Add(new DiscreteDoubleKeyFrame(0,KeyTime.FromTimeSpan(TimeSpan.Zero)));
+        animation.KeyFrames.Add(new LinearDoubleKeyFrame(0,KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(hold))));
+        animation.KeyFrames.Add(new EasingDoubleKeyFrame(element.Opacity,KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(hold+milliseconds)),fadeOut));
+        animation.Freeze();element.BeginAnimation(UIElement.OpacityProperty,animation);
+    }
     public static void Enter(FrameworkElement element,double distance=8,double delay=0)
     {
         if(!Enabled) {element.BeginAnimation(UIElement.OpacityProperty,null);element.Opacity=1;element.RenderTransform=Transform.Identity;return;}

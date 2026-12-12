@@ -147,7 +147,13 @@ public sealed partial class OverlayWindow
     private void PinPeek()
     {if(!peeking || noticeShowing)return;peekPinned=true;leaveDelay.Stop();automaticPreview=false;activityDismiss.Stop();}
     private void PromotePeek()
-    {if(!peeking || assistantPeeking)return;detailDelay.Stop();peekDetailed=true;automaticPreview=false;activityDismiss.Stop();ApplyPeekGeometry();UpdateToolPeeks();motion.Go(surface,IslandSurface.SurfaceHeightProperty,PeekExpandedHeight,app.Settings.AnimationMs);}
+    {if(!peeking || assistantPeeking)return;bool compact=!peekDetailed;detailDelay.Stop();peekDetailed=true;automaticPreview=false;activityDismiss.Stop();ApplyPeekGeometry();UpdateToolPeeks();motion.Go(surface,IslandSurface.SurfaceHeightProperty,PeekExpandedHeight,compact?OpenMs:app.Settings.AnimationMs);if(compact){RevealPeekDetails();motion.OnComplete(()=>{});}}
+    // The cover row stays where it is; everything below it fades in while the island grows.
+    private void RevealPeekDetails()
+    {
+        if(peekViews.TryGetValue("media",out var view) && view is Grid media)foreach(UIElement child in media.Children)if(Grid.GetRow((FrameworkElement)child)>0)Motion.Appear(child,70,260);
+        Motion.Appear(peekFooter,130,260);
+    }
     internal void SelectPeek(string id)
     {id=PeekAlias(id);if(noticeShowing || !peeking || assistantPeeking || !PeekPages().Contains(id))return;PromotePeek();var ids=PeekPages();int old=Array.IndexOf(ids,peekId),next=Array.IndexOf(ids,id);double start=(next-old)*PeekWidth;if(Math.Abs(next-old)>1){peekId=id;LayoutPeek(0,false);peekViews[id].Opacity=.65;Motion.Fade(peekViews[id],1,160);UpdatePeekDeck();return;}if(next==old){LayoutPeek(0,true);return;}peekId=id;LayoutPeek(start,false);UpdatePeekDeck();LayoutPeek(0,true);WakeLiveRendering();}
     internal void NavigatePeek(int direction)

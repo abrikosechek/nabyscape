@@ -33,6 +33,11 @@ internal static class PeekGalleryDiagnostics
         Capture(island,Path.Combine(directory,"peek-auto-media.png"));
         island.Collapse();island.PreviewActivity();await Task.Delay(400);island.UpdateLayout();
         check("Hover after an automatic preview opens the full view",island.PeekDetailed);Capture(island,Path.Combine(directory,"peek-after-auto.png"));
+        // Promoting a compact preview in place: one frame mid-way, one when it has settled.
+        island.Collapse();s.ReduceMotion=false;app.ChangeSettings();await Task.Delay(300);app.Media.DiagnosticPlayback(false);app.Media.DiagnosticPlayback(true);
+        island.TestAutomaticTrack();await Task.Delay(900);island.SelectPeek("media");await Task.Delay(150);Capture(island,Path.Combine(directory,"peek-expanding.png"));
+        await Task.Delay(900);island.UpdateLayout();Capture(island,Path.Combine(directory,"peek-expanded.png"));
+        check("A compact preview promotes to the full view in place",island.PeekDetailed && island.PaintedHeight>=s.HoverHeight-1);
     }
     private static void Capture(OverlayWindow island,string path)
     {
