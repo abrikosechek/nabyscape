@@ -30,7 +30,7 @@ internal static class SelfTests
         Test("Factory preferences match the selected daily setup without personal content",()=>
         {
             var s=FactoryDefaults.Create();
-            Assert(s.Width==400 && s.Height==41 && s.Radius==13 && s.PanelWidth==526 && s.PanelMaxHeight==417 && s.PanelScale==1.04 && s.HoverWidth==486 && s.HoverHeight==156 && s.TwoStateIsland && !s.TwoStageHover);
+            Assert(s.Width==400 && s.Height==41 && s.Radius==13 && s.PanelWidth==526 && s.PanelMaxHeight==417 && s.PanelScale==1.04 && s.HoverWidth==486 && s.HoverHeight==216 && s.TwoStateIsland && !s.TwoStageHover);
             Assert(!s.GlassStyle && s.GlassStrength==.99 && s.CategoryStyle=="Dots" && s.LaunchStyle=="Icons" && s.Performance=="Maksimal" && s.AnimationMs==400 && s.WheelAction=="pages" && s.HideMaximized && s.TuckEdge==2);
             Assert(s.ClosedAmbient && s.AmbientScope=="Music only" && s.AmbientStrength==.2 && s.AmbientMotion=="Breathe" && s.WaveformSource=="Spectrum" && s.WaveformSensitivity==3);
             Assert(s.ClosedMediaIcon=="Artwork" && s.ClosedMediaContent=="Waveform" && !s.DetachablePreviews);
@@ -83,9 +83,9 @@ internal static class SelfTests
         Test("Invalid customization profile does not mutate current preferences",()=>
         {var target=new Settings{Width=331};bool failed=false;try{CustomizationProfile.Import("{\"format\":\"luma.layout.v1\",\"values\":{}}",target);}catch{failed=true;}Assert(failed && target.Width==331);});
         Test("Layout settings repair non-finite geometry and preserve unique hover order",()=>
-        {var s=new Settings{TwoStateIsland=true,PanelWidth=double.NaN,PanelScale=9,HoverHeight=-1,SwipeDistance=0,HoverDelayMs=0,HoverViews=new(){new(){Id="notes",Enabled=false},new(){Id="notes"},new(){Id="unknown"}}};s.Normalize();Assert(s.PanelWidth==384 && s.PanelScale==1.25 && s.HoverHeight==150 && s.SwipeDistance==24 && s.HoverDelayMs==80 && s.HoverViews.Count==HoverPagePolicy.Ids.Length && s.HoverViews[0].Id=="notes" && !s.HoverViews[0].Enabled);});
+        {var s=new Settings{TwoStateIsland=true,PanelWidth=double.NaN,PanelScale=9,HoverHeight=-1,SwipeDistance=0,HoverDelayMs=0,HoverViews=new(){new(){Id="notes",Enabled=false},new(){Id="notes"},new(){Id="unknown"}}};s.Normalize();Assert(s.PanelWidth==384 && s.PanelScale==1.25 && s.HoverHeight==216 && s.SwipeDistance==24 && s.HoverDelayMs==80 && s.HoverViews.Count==HoverPagePolicy.Ids.Length && s.HoverViews[0].Id=="notes" && !s.HoverViews[0].Enabled);});
         Test("Two-state island migrates the open view halfway between the hover preview and panel once",()=>
-        {var s=new Settings{HoverWidth=350,HoverHeight=192,PanelWidth=384,PanelMaxHeight=408,TwoStageHover=true,CompactLayout=false,HoverPeek=false};s.Normalize();Assert(s.HoverWidth==367 && s.HoverHeight==150 && s.TwoStateIsland && s.CompactLayout && s.HoverPeek && !s.TwoStageHover);s.HoverWidth=500;s.Normalize();Assert(s.HoverWidth==500);});
+        {var s=new Settings{HoverWidth=350,HoverHeight=192,PanelWidth=384,PanelMaxHeight=408,TwoStageHover=true,CompactLayout=false,HoverPeek=false};s.Normalize();Assert(s.HoverWidth==367 && s.HoverHeight==216 && s.TwoStateIsland && s.CompactLayout && s.HoverPeek && !s.TwoStageHover);s.HoverWidth=500;s.Normalize();Assert(s.HoverWidth==500);});
         Test("Mixer includes paused sessions and rejects expired sessions",()=>Assert(AudioMixer.IsControllableSession(0) && AudioMixer.IsControllableSession(1) && !AudioMixer.IsControllableSession(2) && !AudioMixer.IsControllableSession(-1)));
         var now=new DateTimeOffset(2026,10,14,0,0,0,TimeSpan.Zero);
         Test("Timer keeps its absolute deadline while UI is closed",()=> {var c=new Countdown();c.Start(120,now);Assert(c.Remaining(now.AddSeconds(70))==50);});

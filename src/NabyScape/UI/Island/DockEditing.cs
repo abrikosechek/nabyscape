@@ -52,7 +52,7 @@ public sealed partial class OverlayWindow
                 {
                     double scale=Native.Scale(IslandScreen),dx=delta.X/scale*(left?-2:2),dy=delta.Y/scale;
                     if(expanded){s.PanelWidth=Math.Clamp(original.PanelWidth+dx,300,960);if(Math.Abs(dy)>2){s.PanelAutoHeight=false;s.PanelMaxHeight=Math.Clamp(editingHeight+dy,240,1100);}}
-                    else if(peeking){s.HoverWidth=Math.Clamp(original.HoverWidth+dx,300,760);s.HoverHeight=Math.Clamp(original.HoverHeight+dy,150,440);}
+                    else if(peeking){s.HoverWidth=Math.Clamp(original.HoverWidth+dx,300,760);}
                     else{s.Width=Math.Clamp(original.Width+dx,Settings.ClosedWidthMin,Settings.ClosedWidthMax);s.Height=Math.Clamp(original.Height+dy,28,72);compact.Width=Math.Max(120,s.Width-(surface.Notch?32:12));compact.Height=compact.MinHeight=s.Height;RefreshAssistantCharacter();}
                 }
                 ReflowDisplay();RefreshDockHandles();
@@ -69,7 +69,7 @@ public sealed partial class OverlayWindow
                 double dx=e.Key==Key.Left?-2:e.Key==Key.Right?2:0,dy=e.Key==Key.Up?-2:e.Key==Key.Down?2:0;var s=app.Settings;
                 if(move){if(s.DockEdge is "Left" or "Right"){s.DockVertical=Math.Clamp(s.DockVertical+dy/2,0,100);s.DockInset=Math.Clamp(s.DockInset+(s.DockEdge=="Left"?dx:-dx),0,200);}else{s.Horizontal=Math.Clamp(s.Horizontal+dx/2,0,100);if(s.DockEdge=="Bottom")s.DockInset=Math.Clamp(s.DockInset-dy,0,200);else if(s.Preset!="Mac" || s.DockEdge=="Floating")s.Top=Math.Max(0,s.Top+dy);}}
                 else if(expanded){s.PanelWidth+=dx;if(dy!=0){s.PanelAutoHeight=false;s.PanelMaxHeight=PaintedHeight+dy;}}
-                else if(peeking){s.HoverWidth+=dx;s.HoverHeight+=dy;}
+                else if(peeking){s.HoverWidth+=dx;}
                 else{s.Width+=dx;s.Height+=dy;}
                 app.ChangeSettings();e.Handled=true;
             };
