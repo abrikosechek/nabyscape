@@ -11,24 +11,14 @@ public sealed partial class OverlayWindow
 {
     private Border? noticeCard;
     private bool noticeShowing;
-    private Border? noticeEdge;
     private TextBlock? noticeQueue;
     private Button? noticeNext;
-    private void RefreshNoticeEdge()
-    {
-        if(noticeEdge==null){noticeEdge=new(){Width=18,Height=2,CornerRadius=new(1),Background=Brushes.White,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Top,IsHitTestVisible=false};visuals.Children.Add(noticeEdge);}
-        // A short accent line under the closed dock means unread alerts are waiting in the center.
-        noticeEdge.Width=20;noticeEdge.Height=3;noticeEdge.CornerRadius=new(1.5);noticeEdge.Background=ClosedAccent();
-        noticeEdge.Margin=new(0,app.Settings.Height-4,0,0);
-        bool waiting=app.Notifications.Current!=null || app.Notifications.Unread>0;
-        noticeEdge.Visibility=waiting && !expanded && !peeking?Visibility.Visible:Visibility.Collapsed;
-    }
     internal bool ManuallyHidden=>userHidden;
     internal bool NotificationBusy=>expanded || peeking || FeedbackVisible || fileDragActive || PeekInteractionActive || PointerInside();
     internal void RefreshNotice()
     {
         if(!IsLoaded)return;
-        RefreshNoticeEdge();
+        
         if(noticeQueue!=null)noticeQueue.Text=app.Notifications.Count>1?app.Notifications.Count+" queued":"";
         if(noticeNext!=null)noticeNext.IsEnabled=app.Notifications.Count>1;
         UpdateBellBadges();
@@ -50,7 +40,7 @@ public sealed partial class OverlayWindow
         if(peeking && !noticeShowing)return;
         if(noticeCard!=null)visuals.Children.Remove(noticeCard);
         app.Notifications.MarkDisplayed();
-        StopHoverTimers();SetTucked(false);peeking=true;noticeShowing=true;RefreshNoticeEdge();peekPanel.Visibility=Visibility.Collapsed;SyncAssistantVisibility();
+        StopHoverTimers();SetTucked(false);peeking=true;noticeShowing=true;peekPanel.Visibility=Visibility.Collapsed;SyncAssistantVisibility();
         var content=new StackPanel();
         var header=new DockPanel{Margin=new(0,0,0,12)};
         noticeQueue=UI.Text(app.Notifications.Count>1?app.Notifications.Count+" queued":"",10,UI.Muted);DockPanel.SetDock(noticeQueue,Dock.Right);header.Children.Add(noticeQueue);

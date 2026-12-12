@@ -35,9 +35,4 @@ public sealed partial class OverlayWindow
         if(ThemeInk.GetTone(compact)!=tone || compact.ReadLocalValue(ThemeInk.ToneProperty)==System.Windows.DependencyProperty.UnsetValue){ThemeInk.SetTone(compact,tone);ThemeInk.Refresh(compact);}
     }
     // The unread-alert line under the closed dock stays visible on any collapsed color.
-    private Brush ClosedAccent()
-    {
-        string accent=IslandPalette.Accent(app.Settings);var color=((SolidColorBrush)UI.Brush(accent)).Color;var under=((SolidColorBrush)UI.Brush(IslandPalette.Collapsed(app.Settings))).Color;
-        return ThemeInk.Contrast(color,under)<1.6?UI.ContrastText(IslandPalette.Collapsed(app.Settings)):UI.Brush(accent);
-    }
 }

@@ -45,7 +45,7 @@ public sealed partial class OverlayWindow
     private void ApplyEnvironmentTuck(){if(TuckRequested && !userHidden && !expanded && !peeking)SetTucked(true);else if(!TuckRequested)SetTucked(false);}
     private void SetTucked(bool value)
     {
-        bool changed=tucked!=value;tucked=value;ConfigureDisplayFollow();RefreshNoticeEdge();UpdateAmbientMotion();
+        bool changed=tucked!=value;tucked=value;ConfigureDisplayFollow();UpdateAmbientMotion();
         double destination=0,destinationX=0;
         if(value)
         {

@@ -142,7 +142,7 @@ public sealed partial class OverlayWindow
         if(app.Notifications.Current!=null && !expanded && !peeking && !fileDragActive && !userHidden){OpenNotice();return;}
         if(PeekPages().Length==0 || (!app.Settings.CompactLayout && !tuckPreview && !fileDragActive) || (!app.Settings.HoverPeek && !automaticPreview && !tuckPreview && !fileDragActive) || expanded || peeking || userHidden || (TuckRequested && !tuckPreview && !fileDragActive))return;
         // Two-state island: hover opens the full view at once; there is no first, shorter stage.
-        bool departed=DepartClosedContent();peeking=true;peekPinned=false;RefreshNoticeEdge();SyncAssistantVisibility();Show();Dimensions();ConfigurePerformance();peekDetailed=!CompactAutoPreview;detailDelay.Stop();
+        bool departed=DepartClosedContent();peeking=true;peekPinned=false;SyncAssistantVisibility();Show();Dimensions();ConfigurePerformance();peekDetailed=!CompactAutoPreview;detailDelay.Stop();
         scroll.Visibility=Visibility.Collapsed;compact.IsHitTestVisible=false;Motion.Fade(compact,0,140);
         PreparePeekDeck();
         peekPanel.Visibility=Visibility.Visible;peekPanel.IsHitTestVisible=true;if(departed)FlyIn(peekPanel);else Motion.Enter(peekPanel,-10);

@@ -41,7 +41,7 @@ public sealed partial class OverlayWindow
         if(expanded)Collapse();
         if(fileDragActive || dockEditing)return;
         if(noticeCard!=null)visuals.Children.Remove(noticeCard);
-        StopHoverTimers();SetTucked(false);peeking=true;noticeShowing=true;centerShowing=true;RefreshNoticeEdge();peekPanel.Visibility=Visibility.Collapsed;SyncAssistantVisibility();
+        StopHoverTimers();SetTucked(false);peeking=true;noticeShowing=true;centerShowing=true;peekPanel.Visibility=Visibility.Collapsed;SyncAssistantVisibility();
         centerUnseen=app.Notifications.History.Where(e=>!e.Read).ToHashSet();
         // Header and actions stay put; only the list scrolls.
         var content=new Grid();for(int row=0;row<4;row++)content.RowDefinitions.Add(new(){Height=row==2?new GridLength(1,GridUnitType.Star):GridLength.Auto});
