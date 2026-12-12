@@ -21,7 +21,8 @@ public sealed partial class OverlayWindow
     private readonly Dictionary<string,TranslateTransform> peekMoves=new();
     private readonly Dictionary<string,Button> peekDots=new();
     private readonly TextBlock peekPageName=UI.Text("Music",10,UI.Muted);
-    private readonly Dictionary<string,(TextBlock time,TextBlock detail,Button toggle,ProgressBar progress)> peekClocks=new();
+    // One entry per dial: the page it sits on and the countdown it shows.
+    private readonly List<(string page,string id,TextBlock time,TextBlock detail,Button toggle,ProgressBar progress,FrameworkElement column)> peekClocks=new();
     private readonly TextBlock peekEventTitle=UI.Text("",16),peekEventTime=UI.Text("",11,UI.Muted),peekShelfName=UI.Text("",14),peekShelfCount=UI.Text("",11,UI.Muted);
     private TextBox peekNote=null!;
     private Button peekPrevious=null!,peekNext=null!,peekJoin=null!,peekShelfFile=null!,peekMute=null!,peekTrackPrevious=null!,peekTrackNext=null!,peekOutput=null!;
@@ -52,9 +53,12 @@ public sealed partial class OverlayWindow
         var ids=hoverDeckCache??=HoverPagePolicy.Pages(app.Settings);
 
         if((fileDragActive || shelfDropBrowsing) && !ids.Contains("files"))ids=ids.Append("files").ToArray();
+        // Timer and focus share one page with two dials.
+        if(ids.Contains("timer") && ids.Contains("focus"))ids=ids.Where(id=>id!="focus").ToArray();
         return ids;
     }
-    private static string PeekName(string id)=>id=="media"?"Music":Settings.Names.GetValueOrDefault(id)??id;
+    private string PeekAlias(string id){var ids=PeekPages();return id is "focus" or "timer" && !ids.Contains(id)?ids.FirstOrDefault(page=>page is "timer" or "focus")??id:id;}
+    private string PeekName(string id)=>id is "timer" or "focus" && HoverPagePolicy.Pages(app.Settings) is var pages && pages.Contains("timer") && pages.Contains("focus")?"Timer & focus":id=="media"?"Music":Settings.Names.GetValueOrDefault(id)??id;
     private bool peekInitialized;
     private void EnsurePeekDeck(){if(peekInitialized)return;peekInitialized=true;InitializePeekDeck();}
     private void InitializePeekDeck()
@@ -131,7 +135,7 @@ public sealed partial class OverlayWindow
         EnsurePeekDeck();
         EndPeekGesture();var ids=PeekPages();if(ids.Length==0)return;
         peekPanel.Width=peekViewport.Width=PeekWidth;foreach(var view in peekViews.Values)view.Width=PeekWidth;ApplyPeekGeometry();hoverDelay.Interval=TimeSpan.FromMilliseconds(app.Settings.HoverDelayMs);detailDelay.Interval=TimeSpan.FromMilliseconds(app.Settings.HoverDetailDelayMs);
-        if(automaticPreview && ids.Contains(previewKind))peekId=previewKind;
+        if(automaticPreview && ids.Contains(PeekAlias(previewKind)))peekId=PeekAlias(previewKind);
         else if(!ids.Contains(peekId))peekId=ids[0];
         peekDotStrip.Children.Clear();foreach(var id in ids)if(peekDots.TryGetValue(id,out var dot))peekDotStrip.Children.Add(dot);
         LayoutPeek(0,false);UpdatePeekDeck();
@@ -142,7 +146,7 @@ public sealed partial class OverlayWindow
     private void PromotePeek()
     {if(!peeking || assistantPeeking)return;detailDelay.Stop();peekDetailed=true;automaticPreview=false;activityDismiss.Stop();ApplyPeekGeometry();UpdateToolPeeks();motion.Go(surface,IslandSurface.SurfaceHeightProperty,PeekExpandedHeight,app.Settings.AnimationMs);}
     internal void SelectPeek(string id)
-    {if(noticeShowing || !peeking || assistantPeeking || !PeekPages().Contains(id))return;PromotePeek();var ids=PeekPages();int old=Array.IndexOf(ids,peekId),next=Array.IndexOf(ids,id);double start=(next-old)*PeekWidth;if(Math.Abs(next-old)>1){peekId=id;LayoutPeek(0,false);peekViews[id].Opacity=.65;Motion.Fade(peekViews[id],1,160);UpdatePeekDeck();return;}if(next==old){LayoutPeek(0,true);return;}peekId=id;LayoutPeek(start,false);UpdatePeekDeck();LayoutPeek(0,true);WakeLiveRendering();}
+    {id=PeekAlias(id);if(noticeShowing || !peeking || assistantPeeking || !PeekPages().Contains(id))return;PromotePeek();var ids=PeekPages();int old=Array.IndexOf(ids,peekId),next=Array.IndexOf(ids,id);double start=(next-old)*PeekWidth;if(Math.Abs(next-old)>1){peekId=id;LayoutPeek(0,false);peekViews[id].Opacity=.65;Motion.Fade(peekViews[id],1,160);UpdatePeekDeck();return;}if(next==old){LayoutPeek(0,true);return;}peekId=id;LayoutPeek(start,false);UpdatePeekDeck();LayoutPeek(0,true);WakeLiveRendering();}
     internal void NavigatePeek(int direction)
     {var ids=PeekPages();int index=Array.IndexOf(ids,peekId);if(ids.Length>0)SelectPeek(ids[Math.Clamp(index+Math.Sign(direction),0,ids.Length-1)]);}
     private void LayoutPeek(double offset,bool animate)
@@ -226,12 +230,25 @@ public sealed partial class OverlayWindow
     }
     private void AddPeekClock(string id)
     {
-        var page=new Grid();page.RowDefinitions.Add(new(){Height=new GridLength(24)});page.RowDefinitions.Add(new(){Height=new GridLength(48)});page.RowDefinitions.Add(new(){Height=new GridLength(12)});page.RowDefinitions.Add(new(){Height=new GridLength(32)});
-        var detail=UI.Text(id=="timer"?"Timer":"Focus",11,UI.Muted);page.Children.Add(detail);var time=UI.Text("",32);time.FontWeight=FontWeights.Medium;Typography.SetNumeralAlignment(time,FontNumeralAlignment.Tabular);Grid.SetRow(time,1);page.Children.Add(time);
-        var bar=new ProgressBar{Minimum=0,Maximum=1,Height=2,Background=UI.Brush("#35FFFFFF"),Foreground=UI.Brush("#DCDAD5"),BorderThickness=new(0)};Grid.SetRow(bar,2);page.Children.Add(bar);
-        var actions=new DockPanel{Margin=new(0,4,0,0)};var open=PlainPeekButton(id=="timer"?"Edit timer":"Edit focus",OpenPeekPage);open.Content="Edit";open.FontSize=11;open.Foreground=UI.Muted;DockPanel.SetDock(open,Dock.Right);actions.Children.Add(open);
+        var page=new Grid();page.ColumnDefinitions.Add(new());page.ColumnDefinitions.Add(new());
+        AddPeekDial(page,id,"timer",0);AddPeekDial(page,id,"focus",1);AddPeekView(id,page);
+    }
+    // A round dial with its controls beside it; timer sits on the left, focus on the right.
+    private void AddPeekDial(Grid page,string pageId,string id,int column)
+    {
+        var row=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center};Grid.SetColumn(row,column);
+        var ring=new ProgressRing{MinHeight=0,Height=76,Width=76};ring.Accent(id=="focus");
+        var time=UI.Text("",17);time.FontWeight=FontWeights.Medium;time.HorizontalAlignment=HorizontalAlignment.Center;time.VerticalAlignment=VerticalAlignment.Center;Typography.SetNumeralAlignment(time,FontNumeralAlignment.Tabular);
+        var dial=new Grid{Width=76,Height=76};dial.Children.Add(ring);dial.Children.Add(time);row.Children.Add(dial);
+        var side=new StackPanel{VerticalAlignment=VerticalAlignment.Center,Margin=new(10,0,0,0)};
+        var detail=UI.Text(id=="timer"?"Timer":"Focus",11,UI.Muted);side.Children.Add(detail);
+        var actions=new StackPanel{Orientation=Orientation.Horizontal,Margin=new(0,4,0,0)};
         var toggle=PeekIcon("play",id=="timer"?"Start or pause preview timer":"Start or pause preview focus",()=>TogglePeekClock(id));toggle.Background=Brushes.Transparent;actions.Children.Add(toggle);
-        var more=PlainPeekButton(id=="timer"?"Add five minutes to preview timer":"Add five minutes to preview focus",()=>ExtendPeekClock(id));more.Content="+5 min";more.FontSize=11;more.Margin=new(8,0,0,0);actions.Children.Add(more);var reset=PlainPeekButton(id=="timer"?"Reset preview timer":"Reset preview focus",()=>{PeekClock(id).Reset();app.SaveSession();});reset.Content="Reset";reset.FontSize=11;reset.Foreground=UI.Muted;reset.Margin=new(10,0,0,0);actions.Children.Add(reset);Grid.SetRow(actions,3);page.Children.Add(actions);peekClocks[id]=(time,detail,toggle,bar);AddPeekView(id,page);
+        var reset=PeekIcon("close",id=="timer"?"Reset preview timer":"Reset preview focus",()=>{PeekClock(id).Reset();app.SaveSession();});reset.Content="↺";reset.FontSize=14;actions.Children.Add(reset);side.Children.Add(actions);
+        var links=new StackPanel{Orientation=Orientation.Horizontal};
+        var more=PlainPeekButton(id=="timer"?"Add five minutes to preview timer":"Add five minutes to preview focus",()=>ExtendPeekClock(id));more.Content="+5";more.FontSize=11;links.Children.Add(more);
+        var open=PlainPeekButton(id=="timer"?"Edit timer":"Edit focus",OpenPeekPage);open.Content="Edit";open.FontSize=11;open.Foreground=UI.Muted;open.Margin=new(6,0,0,0);links.Children.Add(open);side.Children.Add(links);
+        row.Children.Add(side);page.Children.Add(row);peekClocks.Add((pageId,id,time,detail,toggle,ring,row));
     }
     private Countdown PeekClock(string id)=>id=="timer"?app.Session.Timer:app.Session.Focus;
     private void TogglePeekClock(string id)
@@ -271,7 +288,8 @@ public sealed partial class OverlayWindow
         if(peekVolume!=null && !peekVolume.IsMouseCaptureWithin && !peekVolume.IsKeyboardFocusWithin){bool previous=updating;updating=true;try{peekVolume.Value=app.Audio.Volume*100;}finally{updating=previous;}}
         peekMute.IsEnabled=peekOutput.IsEnabled=peekVolume!.IsEnabled=app.Audio.Available;Motion.Icon(peekMute,app.Audio.Muted?"muted":"volume",14);peekTrackPrevious.IsEnabled=app.Media.CanPrevious;peekTrackNext.IsEnabled=app.Media.CanNext;peekTrackPrevious.Opacity=peekTrackPrevious.IsEnabled?1:.3;peekTrackNext.Opacity=peekTrackNext.IsEnabled?1:.3;
         UpdateExtraPeek();UpdateToolPeeks();var now=DateTimeOffset.UtcNow;peekSystem.Text=$"CPU  {app.Usage.cpu:0}%\nRAM  {app.Usage.used:0.0} / {app.Usage.total:0.0} GB";
-        foreach(var pair in peekClocks.Where(pair=>pair.Key==peekId)){var c=PeekClock(pair.Key);var fields=pair.Value;double remaining=c.Remaining(now);fields.time.Text=remaining>0?c.Display(now):Countdown.FormatSeconds((pair.Key=="timer"?5:app.Settings.FocusMinutes)*60);fields.detail.Text=pair.Key=="focus"?(c.Phase=="break"?"Break":"Focus"):("Timer");if(remaining>0 && !c.Running)fields.detail.Text+=" · paused";if(automaticPreview && previewKind==pair.Key && activityTitle.Length>0){fields.detail.Text=activityTitle;fields.time.Text=remaining>0?c.Display(now):"00:00";}fields.progress.Value=remaining>0?c.Progress(now):0;Motion.Icon(fields.toggle,c.Running?"pause":"play",14);}
+        var enabled=HoverPagePolicy.Pages(app.Settings);
+        foreach(var fields in peekClocks.Where(dial=>dial.page==peekId)){var c=PeekClock(fields.id);fields.column.Visibility=enabled.Contains(fields.id)?Visibility.Visible:Visibility.Collapsed;double remaining=c.Remaining(now);fields.time.Text=remaining>0?c.Display(now):Countdown.FormatSeconds((fields.id=="timer"?5:app.Settings.FocusMinutes)*60);fields.detail.Text=fields.id=="focus"?(c.Phase=="break"?"Break":"Focus"):"Timer";if(remaining>0 && !c.Running)fields.detail.Text+=" · paused";if(automaticPreview && previewKind==fields.id && activityTitle.Length>0){fields.detail.Text=activityTitle;fields.time.Text=remaining>0?c.Display(now):"00:00";}fields.progress.Value=remaining>0?c.Progress(now):0;Motion.Icon(fields.toggle,c.Running?"pause":"play",14);}
         if(peekViews.ContainsKey("calendar") && peekId=="calendar"){peekEvent=app.Calendar.Events.Where(e=>e.End>now).OrderBy(e=>e.Start).FirstOrDefault();peekEventTitle.Text=peekEvent?.Title??"No upcoming events";peekEventTime.Text=peekEvent==null?DateTime.Now.ToString("ddd, d MMM"):peekEvent.Start<=now?"Now · until "+peekEvent.End.ToLocalTime().ToString("HH:mm"):peekEvent.Start.ToLocalTime().ToString("ddd, d MMM · HH:mm");peekJoin.Visibility=peekEvent?.MeetingUrl.Length>0?Visibility.Visible:Visibility.Collapsed;}
         if(peekViews.ContainsKey("files") && peekId=="files"){var file=app.Productivity.Shelf.LastOrDefault();peekFilePath=file?.Exists==true?file.Path:null;if(peekShelfArtPath!=peekFilePath){peekShelfArtPath=peekFilePath;peekShelfArt.Source=null;peekShelfArt.Visibility=peekFilePath==null?Visibility.Collapsed:Visibility.Visible;if(peekFilePath!=null)_=LoadPeekShelfArtwork(peekFilePath);}peekShelfName.Text=file?.Name??"Drop files onto the notch";peekShelfCount.Text=app.Productivity.Shelf.Count==0?"File shelf":$"{app.Productivity.Shelf.Count} staged · drag a file out";peekShelfFile.IsEnabled=peekFilePath!=null;}
     }

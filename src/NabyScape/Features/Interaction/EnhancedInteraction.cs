@@ -91,7 +91,7 @@ public sealed partial class OverlayWindow
         if(!WidgetOn(kind) || kind=="media" && !MediaPreviewPolicy.AllowAutomatic(app.Settings,app.Media.Selected?.SourceAppUserModelId))return;
         if(!DiagnosticRun && app.Settings.HideFullscreen && Native.FullscreenOn(Native.ChooseScreen(app.Settings),hwnd))return;
         previewKind=kind;activityTitle=heading;activityDetail=detail;automaticPreview=true;
-        if(!peeking)PreviewActivity();else{peekId=kind;LayoutPeek(0,false);UpdatePeek();}activityDismiss.Stop();activityDismiss.Start();
+        if(!peeking)PreviewActivity();else{peekId=PeekAlias(kind);LayoutPeek(0,false);UpdatePeek();}activityDismiss.Stop();activityDismiss.Start();
     }
     private void CheckSmartActivities()
     {
