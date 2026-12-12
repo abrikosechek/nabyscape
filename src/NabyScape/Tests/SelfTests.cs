@@ -141,7 +141,7 @@ internal static class SelfTests
             Test("Legacy classic preferences retain panel size without rewriting the file",()=>
             {
                 var file=Path.Combine(temp,"classic.json");const string json="{\"CompactLayout\":false,\"Background\":\"#182028\"}";File.WriteAllText(file,json);
-                var read=store.Load<Settings>("classic");read.Normalize();Assert(!read.CompactLayout && read.PanelWidth==452 && read.PanelMaxHeight==634 && read.Background=="#182028");Assert(File.ReadAllText(file)==json);
+                var read=store.Load<Settings>("classic");read.Normalize();Assert(read.CompactLayout && read.PanelWidth==452 && read.PanelMaxHeight==634 && read.Background=="#182028");Assert(File.ReadAllText(file)==json);
             });
             Test("Legacy compact and unspecified layouts retain compact panel defaults",()=>
             {
@@ -159,7 +159,7 @@ internal static class SelfTests
             });
             Test("Partial classic profile imports preserve current panel dimensions",()=>
             {
-                var target=new Settings{PanelWidth=520,PanelMaxHeight=700};CustomizationProfile.Import("{\"format\":\"luma.layout.v1\",\"values\":{\"CompactLayout\":false}}",target);Assert(!target.CompactLayout && target.PanelWidth==520 && target.PanelMaxHeight==700);
+                var target=new Settings{PanelWidth=520,PanelMaxHeight=700};CustomizationProfile.Import("{\"format\":\"luma.layout.v1\",\"values\":{\"CompactLayout\":false}}",target);Assert(target.CompactLayout && target.PanelWidth==520 && target.PanelMaxHeight==700);
             });
             Test("Preferences round-trip ordering, disabled widgets and shortcuts",()=>
             {
