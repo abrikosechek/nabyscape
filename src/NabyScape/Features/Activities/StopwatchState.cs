@@ -37,13 +37,22 @@ internal sealed class StopwatchView : StackPanel
     internal int Refreshes {get;private set;}
     private readonly TextBlock digits=UI.Text("00:00",29);
     private readonly Button toggle;
-    internal StopwatchView(App app)
+    internal StopwatchView(App app,bool glance=false)
     {
         this.app=app;Children.Add(UI.Heading("Stopwatch",13));digits.Margin=new(0,10,0,8);Typography.SetNumeralAlignment(digits,FontNumeralAlignment.Tabular);Children.Add(digits);
         toggle=UI.Button("Start",()=>{app.Session.Stopwatch.Toggle();app.SaveSession();});UI.Named(toggle,"Start, pause or resume stopwatch");
         var reset=UI.Button("Reset",()=>{app.Session.Stopwatch.Reset();app.SaveSession();});UI.Named(reset,"Reset stopwatch");
         foreach(var button in new[]{toggle,reset}){button.FontSize=11;button.Padding=new(9,4,9,4);button.MinHeight=30;button.ToolTip="Tab to select; Space or Enter to activate";}
         Children.Add(UI.Row(toggle,reset));
+        if(glance)
+        {
+            // Open island: fill the page with large digits and keep the buttons at the bottom.
+            var header=(TextBlock)Children[0];header.FontSize=11;header.Foreground=UI.Muted;header.FontWeight=FontWeights.Normal;header.Height=20;
+            digits.FontSize=62;digits.HorizontalAlignment=HorizontalAlignment.Center;digits.VerticalAlignment=VerticalAlignment.Center;digits.Margin=new(0);
+            Children.Remove(digits);Children.Insert(1,new Border{Height=96,Child=digits});
+            foreach(var button in new[]{toggle,reset}){button.MinWidth=96;button.FontSize=12;}
+            ((FrameworkElement)Children[2]).HorizontalAlignment=HorizontalAlignment.Center;
+        }
         IsVisibleChanged+=(_,_)=>{app.Updated-=Refresh;if(IsVisible){app.Updated+=Refresh;Refresh();}};
         Refresh();
     }

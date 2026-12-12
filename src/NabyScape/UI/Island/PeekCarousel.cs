@@ -66,13 +66,13 @@ public sealed partial class OverlayWindow
         app.SettingsChanged+=InvalidateHoverDeck;
         peekPanel.HorizontalAlignment=HorizontalAlignment.Center;peekPanel.VerticalAlignment=VerticalAlignment.Top;peekPanel.Width=PeekWidth;peekPanel.Height=148;peekPanel.Margin=new(0,20,0,0);peekPanel.Visibility=Visibility.Collapsed;
         peekPanel.RowDefinitions.Add(new(){Height=new GridLength(124)});peekPanel.RowDefinitions.Add(new(){Height=new GridLength(24)});peekPanel.Children.Add(peekViewport);
-        peekMedia.Height=124;peekMedia.Width=PeekWidth;peekMedia.Visibility=Visibility.Visible;peekMedia.RowDefinitions.Add(new(){Height=new GridLength(32)});
+        peekMedia.Height=124;peekMedia.Width=PeekWidth;peekMedia.Visibility=Visibility.Visible;peekMedia.RowDefinitions.Add(new(){Height=new GridLength(40)});peekMedia.RowDefinitions[0].Height=new(1,GridUnitType.Star);peekMedia.RowDefinitions[1].Height=peekMedia.RowDefinitions[2].Height=new(22);
         var controls=new Grid{Margin=new(0,2,0,0)};controls.ColumnDefinitions.Add(new(){Width=new GridLength(34)});controls.ColumnDefinitions.Add(new(){Width=new GridLength(34)});controls.ColumnDefinitions.Add(new(){Width=new GridLength(34)});controls.ColumnDefinitions.Add(new());controls.ColumnDefinitions.Add(new(){Width=new GridLength(28)});
         controls.ColumnDefinitions.Add(new(){Width=new GridLength(28)});
         var previous=PeekIcon("previous","Previous track in preview",()=>_=app.Media.Command("previous"));var next=PeekIcon("next","Next track in preview",()=>_=app.Media.Command("next"));var mute=PeekIcon("volume","Mute preview audio",()=>{app.Audio.ToggleMute();app.Audio.Read();Update();});var output=PeekIcon("chevron","Choose preview audio output",OpenAudioMenu);
         peekTrackPrevious=previous;peekTrackNext=next;peekMute=mute;peekOutput=output;controls.Children.Add(previous);Grid.SetColumn(next,1);controls.Children.Add(next);Grid.SetColumn(mute,2);controls.Children.Add(mute);
         peekVolume=new Slider{Minimum=0,Maximum=100,Height=26,Margin=new(7,0,9,0),VerticalAlignment=VerticalAlignment.Center};UI.Named(peekVolume,"Preview volume");peekVolume.ValueChanged+=(_,_)=>{if(!updating){app.Audio.SetVolume(peekVolume.Value/100);}};Grid.SetColumn(peekVolume,3);controls.Children.Add(peekVolume);Grid.SetColumn(output,4);controls.Children.Add(output);var mixerButton=PeekIcon("mixer","Open mixer from preview",OpenMixer);Grid.SetColumn(mixerButton,5);controls.Children.Add(mixerButton);Grid.SetRow(controls,3);Grid.SetColumnSpan(controls,3);peekMedia.Children.Add(controls);AddPeekView("media",peekMedia);
-        var footer=new Grid{Margin=new(0,2,0,0)};peekFooter=footer;footer.ColumnDefinitions.Add(new(){Width=new GridLength(50)});footer.ColumnDefinitions.Add(new());footer.ColumnDefinitions.Add(new(){Width=new GridLength(48)});footer.ColumnDefinitions.Add(new(){Width=new GridLength(74)});footer.Children.Add(peekPageName);
+        var footer=new Grid{Margin=new(0,2,0,0)};peekFooter=footer;footer.ColumnDefinitions.Add(new(){Width=new GridLength(86)});peekPageName.TextWrapping=TextWrapping.NoWrap;peekPageName.TextTrimming=TextTrimming.CharacterEllipsis;peekPageName.VerticalAlignment=VerticalAlignment.Center;footer.ColumnDefinitions.Add(new());footer.ColumnDefinitions.Add(new(){Width=new GridLength(48)});footer.ColumnDefinitions.Add(new(){Width=new GridLength(74)});footer.Children.Add(peekPageName);
         var dots=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center};peekDotStrip=dots;Grid.SetColumn(dots,1);footer.Children.Add(dots);
         foreach(var id in HoverPagePolicy.Ids)
         {
@@ -122,7 +122,7 @@ public sealed partial class OverlayWindow
         {
             var view=id switch
             {
-                "stopwatch"=>(FrameworkElement)new StopwatchView(app),"calendar"=>BuildPeekCalendar(),"notes"=>BuildPeekNote(),"files"=>BuildPeekShelf(),"system"=>BuildPeekSystem(),"clips" or "tasks"=>BuildToolPeek(id),_=>BuildExtraPeek(id)
+                "stopwatch"=>(FrameworkElement)new StopwatchView(app,glance:true),"calendar"=>BuildPeekCalendar(),"notes"=>BuildPeekNote(),"files"=>BuildPeekShelf(),"system"=>BuildPeekSystem(),"clips" or "tasks"=>BuildToolPeek(id),_=>BuildExtraPeek(id)
             };
             AddPeekView(id,view);
         }
@@ -189,10 +189,9 @@ public sealed partial class OverlayWindow
         peekPanel.Margin=new(0,safe.Top,0,0);
         // The open view fills its safe height (minus the footer) instead of a fixed 124 px strip.
         double contentHeight=peekDetailed?Math.Max(64,safe.Height-24):Math.Min(64,safe.Height);
-        CompactPeekPages(contentHeight<124);
-        peekFooter.ColumnDefinitions[0].Width=new(peekDetailed && safe.Width>=270?50:0);peekPageName.Visibility=safe.Width>=270?Visibility.Visible:Visibility.Collapsed;
+        peekFooter.ColumnDefinitions[0].Width=new(peekDetailed && safe.Width>=270?86:0);peekPageName.Visibility=safe.Width>=270?Visibility.Visible:Visibility.Collapsed;
         bool detachable=app.Settings.DetachablePreviews && peekId is "media" or "timer" or "focus" or "stopwatch" or "calendar" or "notes" or "files" or "system";peekFooter.ColumnDefinitions[3].Width=new(detachable?74:0);foreach(FrameworkElement child in peekFooter.Children)if(child.Tag as string=="detach")child.Visibility=detachable?Visibility.Visible:Visibility.Collapsed;
-        foreach(var dot in peekDots.Values)dot.Width=Math.Min(14,Math.Max(7,(safe.Width-48-(app.Settings.DetachablePreviews?74:0)-(safe.Width>=270?50:0))/Math.Max(1,PeekPages().Length)));peekViewport.Height=contentHeight;peekPanel.RowDefinitions[0].Height=new(contentHeight);
+        foreach(var dot in peekDots.Values)dot.Width=Math.Min(14,Math.Max(7,(safe.Width-48-(app.Settings.DetachablePreviews?74:0)-(safe.Width>=270?86:0))/Math.Max(1,PeekPages().Length)));peekViewport.Height=contentHeight;peekPanel.RowDefinitions[0].Height=new(contentHeight);
         peekPanel.RowDefinitions[1].Height=new(peekDetailed?24:0);peekFooter.Visibility=peekDetailed?Visibility.Visible:Visibility.Collapsed;
         foreach(var pair in peekViews)
         {
@@ -200,7 +199,7 @@ public sealed partial class OverlayWindow
             if(pair.Value is Panel page)foreach(FrameworkElement child in page.Children)
             {
                 if(pair.Key is "timer" or "focus")continue;
-                bool primary=pair.Key=="media"?Grid.GetRow(child)==0:page.Children.IndexOf(child)<(pair.Key=="notes"?1:2);
+                bool primary=pair.Key=="media"?Grid.GetRow(child)==0:page.Children.IndexOf(child)<2;
                 if(!primary){if(!peekDetailed)child.Visibility=Visibility.Hidden;else if(child.Visibility==Visibility.Hidden)child.Visibility=Visibility.Visible;}
             }
         }
@@ -209,18 +208,6 @@ public sealed partial class OverlayWindow
         if(peekViews["media"] is Grid media && media.Children.OfType<Grid>().LastOrDefault() is Grid controls)
         {bool narrow=safe.Width<260;controls.ColumnDefinitions[0].Width=new(narrow?0:34);controls.ColumnDefinitions[1].Width=new(narrow?0:34);peekTrackPrevious.Visibility=peekTrackNext.Visibility=narrow?Visibility.Collapsed:Visibility.Visible;}
     }
-    // Squeezes the fixed rows of the media and note pages when the open view is low.
-    private void CompactPeekPages(bool compactPages)
-    {
-        if(peekMedia.RowDefinitions.Count==4)
-        {
-            double[] rows=compactPages?new double[]{44,14,16,28}:new double[]{56,18,18,32};
-            for(int i=0;i<4;i++)peekMedia.RowDefinitions[i].Height=new(rows[i]);
-            if(peekCoverFrame!=null)peekCoverFrame.LayoutTransform=compactPages?new ScaleTransform(44/56d,44/56d):Transform.Identity;
-            peekProgress.Margin=new(0,compactPages?6:12,0,0);
-        }
-        if(peekNote!=null)peekNote.Height=compactPages?42:53;
-    }
     internal void OpenPeekPage()
     {
         if(assistantPeeking){OpenAssistant();return;}
@@ -228,58 +215,11 @@ public sealed partial class OverlayWindow
         if(HoverPagePolicy.IsTool(peekId)){ShowTools(peekId);return;}
         OpenHoverPanel(peekId);
     }
-    private void AddPeekClock(string id)
-    {
-        var page=new Grid();page.ColumnDefinitions.Add(new());page.ColumnDefinitions.Add(new());
-        AddPeekDial(page,id,"timer",0);AddPeekDial(page,id,"focus",1);AddPeekView(id,page);
-    }
-    // A round dial with its controls beside it; timer sits on the left, focus on the right.
-    private void AddPeekDial(Grid page,string pageId,string id,int column)
-    {
-        var row=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center};Grid.SetColumn(row,column);
-        var ring=new ProgressRing{MinHeight=0,Height=76,Width=76};ring.Accent(id=="focus");
-        var time=UI.Text("",17);time.FontWeight=FontWeights.Medium;time.HorizontalAlignment=HorizontalAlignment.Center;time.VerticalAlignment=VerticalAlignment.Center;Typography.SetNumeralAlignment(time,FontNumeralAlignment.Tabular);
-        var dial=new Grid{Width=76,Height=76};dial.Children.Add(ring);dial.Children.Add(time);row.Children.Add(dial);
-        var side=new StackPanel{VerticalAlignment=VerticalAlignment.Center,Margin=new(10,0,0,0)};
-        var detail=UI.Text(id=="timer"?"Timer":"Focus",11,UI.Muted);side.Children.Add(detail);
-        var actions=new StackPanel{Orientation=Orientation.Horizontal,Margin=new(0,4,0,0)};
-        var toggle=PeekIcon("play",id=="timer"?"Start or pause preview timer":"Start or pause preview focus",()=>TogglePeekClock(id));toggle.Background=Brushes.Transparent;actions.Children.Add(toggle);
-        var reset=PeekIcon("close",id=="timer"?"Reset preview timer":"Reset preview focus",()=>{PeekClock(id).Reset();app.SaveSession();});reset.Content="↺";reset.FontSize=14;actions.Children.Add(reset);side.Children.Add(actions);
-        var links=new StackPanel{Orientation=Orientation.Horizontal};
-        var more=PlainPeekButton(id=="timer"?"Add five minutes to preview timer":"Add five minutes to preview focus",()=>ExtendPeekClock(id));more.Content="+5";more.FontSize=11;links.Children.Add(more);
-        var open=PlainPeekButton(id=="timer"?"Edit timer":"Edit focus",OpenPeekPage);open.Content="Edit";open.FontSize=11;open.Foreground=UI.Muted;open.Margin=new(6,0,0,0);links.Children.Add(open);side.Children.Add(links);
-        row.Children.Add(side);page.Children.Add(row);peekClocks.Add((pageId,id,time,detail,toggle,ring,row));
-    }
     private Countdown PeekClock(string id)=>id=="timer"?app.Session.Timer:app.Session.Focus;
     private void TogglePeekClock(string id)
     {var clock=PeekClock(id);var now=DateTimeOffset.UtcNow;if(clock.Running)clock.Pause(now);else if(clock.Remaining(now)>0)clock.Resume(now);else clock.Start((id=="timer"?5:app.Settings.FocusMinutes)*60,now,id=="focus"?"work":"");app.SaveSession();}
     private void ExtendPeekClock(string id)
     {var clock=PeekClock(id);var now=DateTimeOffset.UtcNow;double remaining=clock.Remaining(now);if(remaining<=0)clock.Start(300,now,id=="focus"?"work":"");else{clock.DurationSeconds+=300;clock.RemainingSeconds=remaining+300;if(clock.Running)clock.Deadline=now.AddSeconds(remaining+300);}app.SaveSession();}
-    private FrameworkElement BuildPeekSystem()
-    {var page=new StackPanel();page.Children.Add(UI.Text("System",11,UI.Muted));peekSystem.Margin=new(0,9,0,0);page.Children.Add(peekSystem);return page;}
-    private FrameworkElement BuildPeekCalendar()
-    {
-        var page=new StackPanel();peekEventTime.Margin=new(0,3,0,9);page.Children.Add(peekEventTime);peekEventTitle.MaxHeight=43;peekEventTitle.TextWrapping=TextWrapping.NoWrap;peekEventTime.TextWrapping=TextWrapping.NoWrap;peekEventTime.TextTrimming=TextTrimming.CharacterEllipsis;peekShelfCount.TextWrapping=TextWrapping.NoWrap;peekShelfCount.TextTrimming=TextTrimming.CharacterEllipsis;peekEventTitle.TextTrimming=TextTrimming.CharacterEllipsis;page.Children.Add(peekEventTitle);
-        var actions=new StackPanel{Orientation=Orientation.Horizontal,Margin=new(0,15,0,0)};peekJoin=PlainPeekButton("Join preview meeting",()=>{if(peekEvent?.MeetingUrl.Length>0)try{ShortcutService.Open(new(){Target=peekEvent.MeetingUrl});}catch(Exception ex){app.Notify("Could not open meeting",ex.Message);}});peekJoin.Content="Join meeting";peekJoin.FontSize=12;peekJoin.Margin=new(0,0,18,0);actions.Children.Add(peekJoin);var open=PlainPeekButton("Open local calendar",()=>ShowTools("calendar"));open.Content="Calendar";open.FontSize=12;open.Foreground=UI.Muted;actions.Children.Add(open);page.Children.Add(actions);return page;
-    }
-    private FrameworkElement BuildPeekNote()
-    {
-        var page=new StackPanel();var label=UI.Text("Quick note",11,UI.Muted);label.Margin=new(0,3,0,10);page.Children.Add(label);
-        peekNote=UI.Input("Preview note draft",app.Productivity.Note);peekNote.TextChanged+=(_,_)=>{if(syncingNote)return;app.Productivity.Note=peekNote.Text;noteSave.Stop();noteSave.Start();};peekNote.Height=53;peekNote.MaxLength=50000;peekNote.Padding=new(9,7,9,7);peekNote.Margin=new(0);peekNote.AcceptsReturn=true;peekNote.TextWrapping=TextWrapping.Wrap;peekNote.VerticalContentAlignment=VerticalAlignment.Top;peekNote.VerticalScrollBarVisibility=ScrollBarVisibility.Auto;peekNote.PreviewMouseLeftButtonDown+=(_,_)=>{Activate();PromotePeek();};page.Children.Add(peekNote);
-        var actions=new StackPanel{Orientation=Orientation.Horizontal,Margin=new(0,9,0,0)};var save=PlainPeekButton("Save preview note",SavePeekNote);save.Content="Save note";save.FontSize=12;actions.Children.Add(save);var open=PlainPeekButton("Open all notes",()=>{ShowTools("notes");});open.Content="All notes";open.Foreground=UI.Muted;open.FontSize=12;open.Margin=new(20,0,0,0);actions.Children.Add(open);page.Children.Add(actions);return page;
-    }
-    private void SavePeekNote()
-    {
-        FlushNotes();
-    }
-
-    private FrameworkElement BuildPeekShelf()
-    {
-        var page=new StackPanel();peekShelfCount.Margin=new(0,3,0,9);page.Children.Add(peekShelfCount);
-        peekShelfFile=PlainPeekButton("Open or drag preview shelf file",()=>{if(peekFilePath!=null)try{ShortcutService.Open(new(){Target=peekFilePath});}catch(Exception ex){app.Notify("Could not open file",ex.Message);}});peekShelfName.TextTrimming=TextTrimming.CharacterEllipsis;peekShelfName.TextWrapping=TextWrapping.NoWrap;var fileRow=new DockPanel();fileRow.Children.Add(peekShelfArt);fileRow.Children.Add(peekShelfName);peekShelfFile.Content=fileRow;peekShelfFile.HorizontalContentAlignment=HorizontalAlignment.Left;peekShelfFile.Padding=new(0);peekShelfFile.Height=48;page.Children.Add(peekShelfFile);Point start=default;
-        peekShelfFile.PreviewMouseLeftButtonDown+=(_,e)=>start=e.GetPosition(peekShelfFile);peekShelfFile.PreviewMouseMove+=(_,e)=>{var delta=e.GetPosition(peekShelfFile)-start;if(e.LeftButton==MouseButtonState.Pressed && peekFilePath!=null && (System.IO.File.Exists(peekFilePath) || System.IO.Directory.Exists(peekFilePath)) && (Math.Abs(delta.X)>SystemParameters.MinimumHorizontalDragDistance || Math.Abs(delta.Y)>SystemParameters.MinimumVerticalDragDistance))DragDrop.DoDragDrop(peekShelfFile,new DataObject(DataFormats.FileDrop,new[]{peekFilePath}),DragDropEffects.Copy|DragDropEffects.Link);};
-        var open=PlainPeekButton("Open full file shelf",()=>ShowTools("files"));open.Content="Open shelf";open.Foreground=UI.Muted;open.FontSize=12;open.HorizontalAlignment=HorizontalAlignment.Left;open.Margin=new(0,8,0,0);page.Children.Add(open);return page;
-    }
     private async System.Threading.Tasks.Task LoadPeekShelfArtwork(string path)
     {var target=new Image();await LoadShelfThumbnail(path,target);if(peekShelfArtPath==path)peekShelfArt.Source=target.Source;}
     private void UpdatePeekDeck()
@@ -287,10 +227,10 @@ public sealed partial class OverlayWindow
         UpdateAmbientMotion();
         if(peekVolume!=null && !peekVolume.IsMouseCaptureWithin && !peekVolume.IsKeyboardFocusWithin){bool previous=updating;updating=true;try{peekVolume.Value=app.Audio.Volume*100;}finally{updating=previous;}}
         peekMute.IsEnabled=peekOutput.IsEnabled=peekVolume!.IsEnabled=app.Audio.Available;Motion.Icon(peekMute,app.Audio.Muted?"muted":"volume",14);peekTrackPrevious.IsEnabled=app.Media.CanPrevious;peekTrackNext.IsEnabled=app.Media.CanNext;peekTrackPrevious.Opacity=peekTrackPrevious.IsEnabled?1:.3;peekTrackNext.Opacity=peekTrackNext.IsEnabled?1:.3;
-        UpdateExtraPeek();UpdateToolPeeks();var now=DateTimeOffset.UtcNow;peekSystem.Text=$"CPU  {app.Usage.cpu:0}%\nRAM  {app.Usage.used:0.0} / {app.Usage.total:0.0} GB";
+        UpdateExtraPeek();UpdateToolPeeks();var now=DateTimeOffset.UtcNow;UpdatePeekSystem();
         var enabled=HoverPagePolicy.Pages(app.Settings);
-        foreach(var fields in peekClocks.Where(dial=>dial.page==peekId)){var c=PeekClock(fields.id);fields.column.Visibility=enabled.Contains(fields.id)?Visibility.Visible:Visibility.Collapsed;double remaining=c.Remaining(now);fields.time.Text=remaining>0?c.Display(now):Countdown.FormatSeconds((fields.id=="timer"?5:app.Settings.FocusMinutes)*60);fields.detail.Text=fields.id=="focus"?(c.Phase=="break"?"Break":"Focus"):"Timer";if(remaining>0 && !c.Running)fields.detail.Text+=" · paused";if(automaticPreview && previewKind==fields.id && activityTitle.Length>0){fields.detail.Text=activityTitle;fields.time.Text=remaining>0?c.Display(now):"00:00";}fields.progress.Value=remaining>0?c.Progress(now):0;Motion.Icon(fields.toggle,c.Running?"pause":"play",14);}
-        if(peekViews.ContainsKey("calendar") && peekId=="calendar"){peekEvent=app.Calendar.Events.Where(e=>e.End>now).OrderBy(e=>e.Start).FirstOrDefault();peekEventTitle.Text=peekEvent?.Title??"No upcoming events";peekEventTime.Text=peekEvent==null?DateTime.Now.ToString("ddd, d MMM"):peekEvent.Start<=now?"Now · until "+peekEvent.End.ToLocalTime().ToString("HH:mm"):peekEvent.Start.ToLocalTime().ToString("ddd, d MMM · HH:mm");peekJoin.Visibility=peekEvent?.MeetingUrl.Length>0?Visibility.Visible:Visibility.Collapsed;}
-        if(peekViews.ContainsKey("files") && peekId=="files"){var file=app.Productivity.Shelf.LastOrDefault();peekFilePath=file?.Exists==true?file.Path:null;if(peekShelfArtPath!=peekFilePath){peekShelfArtPath=peekFilePath;peekShelfArt.Source=null;peekShelfArt.Visibility=peekFilePath==null?Visibility.Collapsed:Visibility.Visible;if(peekFilePath!=null)_=LoadPeekShelfArtwork(peekFilePath);}peekShelfName.Text=file?.Name??"Drop files onto the notch";peekShelfCount.Text=app.Productivity.Shelf.Count==0?"File shelf":$"{app.Productivity.Shelf.Count} staged · drag a file out";peekShelfFile.IsEnabled=peekFilePath!=null;}
+        foreach(var fields in peekClocks.Where(dial=>dial.page==peekId)){var c=PeekClock(fields.id);bool shown=enabled.Contains(fields.id);fields.column.Visibility=shown?Visibility.Visible:Visibility.Collapsed;if(fields.column.Parent is Grid dials)dials.ColumnDefinitions[Grid.GetColumn(fields.column)].Width=new(shown?1:0,GridUnitType.Star);double remaining=c.Remaining(now);fields.time.Text=remaining>0?c.Display(now):Countdown.FormatSeconds((fields.id=="timer"?5:app.Settings.FocusMinutes)*60);fields.detail.Text=fields.id=="focus"?(c.Phase=="break"?"Break":"Focus"):"Timer";if(remaining>0 && !c.Running)fields.detail.Text+=" · paused";if(automaticPreview && previewKind==fields.id && activityTitle.Length>0){fields.detail.Text=activityTitle;fields.time.Text=remaining>0?c.Display(now):"00:00";}fields.progress.Value=remaining>0?c.Progress(now):0;Motion.Icon(fields.toggle,c.Running?"pause":"play",14);}
+        if(peekViews.ContainsKey("calendar") && peekId=="calendar"){peekEvent=app.Calendar.Events.Where(e=>e.End>now).OrderBy(e=>e.Start).FirstOrDefault();peekEventTitle.Text=peekEvent?.Title??"No upcoming events";var day=peekEvent==null?DateTime.Now:peekEvent.Start.ToLocalTime().DateTime;peekEventDay.Text=day.Day.ToString();peekEventMonth.Text=day.ToString("ddd · MMM");peekEventTime.Text=peekEvent==null?DateTime.Now.ToString("ddd, d MMM"):peekEvent.Start<=now?"Now · until "+peekEvent.End.ToLocalTime().ToString("HH:mm"):peekEvent.Start.ToLocalTime().ToString("ddd, d MMM · HH:mm");peekJoin.Visibility=peekEvent?.MeetingUrl.Length>0?Visibility.Visible:Visibility.Collapsed;}
+        if(peekViews.ContainsKey("files") && peekId=="files"){var file=app.Productivity.Shelf.LastOrDefault();peekFilePath=file?.Exists==true?file.Path:null;if(peekShelfArtPath!=peekFilePath){peekShelfArtPath=peekFilePath;peekShelfArt.Source=null;peekShelfArt.Visibility=peekFilePath==null?Visibility.Collapsed:Visibility.Visible;if(peekFilePath!=null)_=LoadPeekShelfArtwork(peekFilePath);}peekShelfName.Text=file?.Name??"Drop files onto the notch";peekShelfName.HorizontalAlignment=file==null?HorizontalAlignment.Center:HorizontalAlignment.Left;peekShelfCount.Text=app.Productivity.Shelf.Count==0?"File shelf":$"{app.Productivity.Shelf.Count} staged · drag a file out";peekShelfFile.IsEnabled=peekFilePath!=null;}
     }
 }
