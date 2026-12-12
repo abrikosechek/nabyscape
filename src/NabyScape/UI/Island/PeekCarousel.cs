@@ -134,7 +134,7 @@ public sealed partial class OverlayWindow
     {
         EnsurePeekDeck();
         EndPeekGesture();var ids=PeekPages();if(ids.Length==0)return;
-        peekPanel.Width=peekViewport.Width=PeekWidth;foreach(var view in peekViews.Values)view.Width=PeekWidth;ApplyPeekGeometry();hoverDelay.Interval=TimeSpan.FromMilliseconds(app.Settings.HoverDelayMs);detailDelay.Interval=TimeSpan.FromMilliseconds(app.Settings.HoverDetailDelayMs);
+        peekPanel.Width=peekViewport.Width=PeekWidth;foreach(var view in peekViews.Values)view.Width=PeekWidth;ApplyPeekGeometry();detailDelay.Interval=TimeSpan.FromMilliseconds(app.Settings.HoverDetailDelayMs);
         if(automaticPreview && ids.Contains(PeekAlias(previewKind)))peekId=PeekAlias(previewKind);
         else if(!ids.Contains(peekId))peekId=ids[0];
         peekDotStrip.Children.Clear();foreach(var id in ids)if(peekDots.TryGetValue(id,out var dot))peekDotStrip.Children.Add(dot);

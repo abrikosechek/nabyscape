@@ -112,7 +112,7 @@ internal sealed class SettingsScene : FrameworkElement
             case "Open panel":
                 Box(24,12,210,76,Brushes.Black);Box(37,23,35,14);Text("Media",86,25,10);Text("Song title",42,48,13,true);Bar(42,73,172,.4);Text($"{s.PanelWidth:0} px wide",253,24);Text($"Inset {s.PanelPadding:0} px",253,47,11);Text($"Text {s.PanelScale*100:0}%",253,67,11);Note($"Maximum height {s.PanelMaxHeight:0} px · spacing {s.SectionGap:0} px");break;
             case "Hover preview":case "Hover & swipe":
-                Island(20,18,126,27);Line(159,37,199,37);Box(212,12,186,73,Brushes.Black);Text("Song title",226,24,13,true);Bar(226,61,156,.35);Text("Hover",45,63,11);Note(kind=="Hover & swipe"?$"Preview after {s.HoverDelayMs} ms · detail after {s.HoverDetailDelayMs} ms":$"Preview {s.HoverWidth:0} × {s.HoverHeight:0} px");break;
+                Island(20,18,126,27);Line(159,37,199,37);Box(212,12,186,73,Brushes.Black);Text("Song title",226,24,13,true);Bar(226,61,156,.35);Text("Hover",45,63,11);Note(kind=="Hover & swipe"?"Opens as soon as the pointer arrives":$"Preview {s.HoverWidth:0} × {s.HoverHeight:0} px");break;
             case "Enabled widgets & order":
                 foreach(var tile in widgetTiles){var bounds=tile.Bounds;Box(bounds.X,bounds.Y,bounds.Width,bounds.Height);dc.DrawText(tile.Label,new Point(bounds.X+6,bounds.Y+6));}Text("Visible panels, in your chosen order",14,Math.Max(99,widgetBottom+12),11,false,muted);break;
             case "Individual tools":

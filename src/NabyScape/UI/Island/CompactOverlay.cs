@@ -32,7 +32,9 @@ public sealed partial class OverlayWindow
     private Button? peekPlay;
     private readonly Slider seekSlider=new(){Minimum=0,Maximum=1,TickFrequency=.001,SmallChange=.01,LargeChange=.05,IsMoveToPointEnabled=true,Height=24,Margin=new(0)};
     private readonly TextBlock elapsed=UI.Caption("0:00",10,UI.Muted),duration=UI.Caption("0:00",10,UI.Muted);
-    private readonly DispatcherTimer hoverDelay=new(){Interval=TimeSpan.FromMilliseconds(180)},leaveDelay=new(){Interval=TimeSpan.FromMilliseconds(300)},seekDelay=new(){Interval=TimeSpan.FromMilliseconds(140)};
+    // Hover opens and closes without a dwell; the short leave grace only absorbs pointer jitter on the edge.
+    private static readonly TimeSpan HoverOpenDelay=TimeSpan.Zero,HoverCloseDelay=TimeSpan.FromMilliseconds(30);
+    private readonly DispatcherTimer hoverDelay=new(){Interval=HoverOpenDelay},leaveDelay=new(){Interval=HoverCloseDelay},seekDelay=new(){Interval=TimeSpan.FromMilliseconds(140)};
     private double HostHeight
     {
         get

@@ -60,7 +60,7 @@ public sealed partial class SettingsWindow
     }
     private void HoverControls()
     {
-        var s=app.Settings;var timing=new StackPanel();AddSlider(timing,"Hover delay",s.HoverDelayMs,80,900,v=>s.HoverDelayMs=(int)v,"ms",10);AddSlider(timing,"Swipe distance",s.SwipeDistance,24,100,v=>s.SwipeDistance=v,"px");page.Children.Add(Section("Hover & swipe",UI.Text("Hover opens the island; it closes when the pointer leaves. Click inside to keep it open until Esc or a click outside. The wheel scrolls the page; swipe, the page dots, arrow keys or Ctrl+Tab switch pages.",11,UI.Muted),Advanced("Hover timing",timing)));
+        var s=app.Settings;var timing=new StackPanel();AddSlider(timing,"Swipe distance",s.SwipeDistance,24,100,v=>s.SwipeDistance=v,"px");page.Children.Add(Section("Hover & swipe",UI.Text("Hover opens the island; it closes when the pointer leaves. Click inside to keep it open until Esc or a click outside. The wheel scrolls the page; swipe, the page dots, arrow keys or Ctrl+Tab switch pages.",11,UI.Muted),Advanced("Hover timing",timing)));
     }
     private void HoverPageSettings()
     {
