@@ -15,6 +15,8 @@ internal static class ClosedDockClockTests
             Assert(new Settings().ClosedClockPosition=="Automatic" && FactoryDefaults.Create().ClosedClockPosition=="Automatic","Upgrades and new installs keep the original layout");
             foreach(var (input,expected) in new[]{("center","Center"),("Centre","Center"),(" LEFT ","Left"),("right","Right"),("Automatic","Automatic"),("middle","Automatic"),("","Automatic")})
             {var s=new Settings{ClosedClockPosition=input};s.Normalize();Assert(s.ClosedClockPosition==expected,"Normalize "+input);}
+            foreach(bool enabled in new[]{true,false}){var old=new Settings{Widgets=new(){new(){Id="clock",Enabled=enabled}}};old.Normalize();Assert(old.ShowClosedClock==enabled,"Older profiles keep their dock clock "+enabled);}
+            var apart=new Settings{ShowClosedClock=true,Widgets=new(){new(){Id="clock",Enabled=false}}};apart.Normalize();Assert(apart.ShowClosedClock==true,"The dock clock does not need the clock page");
             var nulled=new Settings{ClosedClockPosition=null!};nulled.Normalize();Assert(nulled.ClosedClockPosition=="Automatic");
             Assert(PreferenceReset.Categories["Layout"].Contains(nameof(Settings.ClosedClockPosition)) && CustomizationProfile.CustomizationKeys.Contains(nameof(Settings.ClosedClockPosition)));
             var target=new Settings();CustomizationProfile.Import(CustomizationProfile.Export(new Settings{ClosedClockPosition="Center"}),target);Assert(target.ClosedClockPosition=="Center","Layout profile");

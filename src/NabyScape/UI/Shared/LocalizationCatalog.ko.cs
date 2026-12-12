@@ -465,6 +465,7 @@ internal static partial class LocalizationCatalog
         ["{0} · connection unavailable"] = "{0} · 연결 불가",
         ["This is the notch bar width. With move and resize handles on, drag a lower corner of the island to resize it on screen."] = "노치 바의 너비입니다. 이동 및 크기 조정 핸들이 켜져 있으면 아일랜드의 아래쪽 모서리를 드래그해 화면에서 크기를 바꿀 수 있습니다.",
         ["Clock position"] = "시계 위치",
+            ["Show time on the closed island"] = "접힌 아일랜드에 시간 표시",
         ["Center keeps the time in the middle while the dock is idle. Music, lyrics, timers and notices take the middle while active, and the time moves right. Closed media None keeps it centered."] = "가운데는 독이 대기 중일 때 시간을 가운데에 둡니다. 음악, 가사, 타이머, 알림이 활성화되면 가운데를 차지하고 시간은 오른쪽으로 이동합니다. 닫힌 미디어 표시를 None으로 하면 가운데에 유지됩니다.",
         ["Switch to the app that starts playing"] = "재생을 시작한 앱으로 전환",
         ["When the media source is Auto, the dock moves to an app as soon as it starts playing, for example Telegram after Spotify. A source you pick in the media panel stays pinned. Browsers do not take over while your selected app is still playing."] = "미디어 소스가 Auto이면 앱이 재생을 시작하는 즉시 독이 그 앱으로 전환됩니다(예: Spotify 다음 Telegram). 미디어 패널에서 직접 고른 소스는 고정됩니다. 선택한 앱이 재생 중인 동안에는 브라우저가 가져가지 않습니다.",

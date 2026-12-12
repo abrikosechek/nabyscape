@@ -57,6 +57,7 @@
   "LiveActivity": true,
   "ClosedMediaIcon": "Artwork",
   "ClosedMediaContent": "Waveform",
+  "ShowClosedClock": true,
   "ClosedClockPosition": "Automatic",
   "ReactiveFeedback": true,
   "SmartActivities": true,

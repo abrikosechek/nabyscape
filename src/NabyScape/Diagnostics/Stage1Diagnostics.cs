@@ -30,9 +30,9 @@ internal static class Stage1Diagnostics
         app.Media.SelectNone();island.Collapse();app.ChangeSettings();await Task.Delay(150);
         Check("idle has no brand label or waveform",island.HeaderLabel.Text=="" && Field<ActivityVisual>("activity").Visibility==Visibility.Collapsed && !island.ClosedTitleWaveVisible);
         Check("idle retains enabled clock",Field<TextBlock>("compactClock").Visibility==Visibility.Visible);
-        s.Widgets.Single(w=>w.Id=="clock").Enabled=false;app.ChangeSettings();await Task.Delay(100);
+        s.ShowClosedClock=false;app.ChangeSettings();await Task.Delay(100);
         Check("idle respects disabled clock",island.HeaderLabel.Text=="" && Field<TextBlock>("compactClock").Visibility==Visibility.Collapsed);
-        s.Widgets.Single(w=>w.Id=="clock").Enabled=true;app.ChangeSettings();
+        s.ShowClosedClock=true;app.ChangeSettings();
         island.ShowTools("notes");await Task.Delay(100);
         Check("Notes contains only note editor without subtabs",HasEntry("Quick notes") && !HasEntry("New task") && !Diagnostics.Descendants(island).OfType<Button>().Any(b=>b.Content?.ToString() is "Write" or "Tasks"));
         var note=Entry("Quick notes");note.Text=string.Join("\n",Enumerable.Range(0,40).Select(i=>"Retained note line "+i));note.Focus();note.Select(4,7);note.ScrollToVerticalOffset(100);island.UpdateLayout();double noteScroll=note.VerticalOffset;

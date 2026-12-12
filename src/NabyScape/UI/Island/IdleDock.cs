@@ -37,6 +37,17 @@ public sealed partial class OverlayWindow
     {
         AssistantState.Listening=>"Listening",AssistantState.Thinking=>"Thinking…",AssistantState.Speaking=>"Speaking",AssistantState.Connecting=>"Connecting…",AssistantState.Error=>"Voice needs attention",_=>app.Assistant.Desktop.Sharing?"Screen sharing":"Naby voice"
     };
+    private string closedClockKey="";
+    // The idle dock shows the date in its middle. While something else takes the middle, the date sits left of the time.
+    private void SetClosedClockText()
+    {
+        var now=DateTime.Now;string time=now.ToString(app.Settings.Clock24Hour?"HH:mm":"h:mm tt");
+        string day=!idleClosed && app.Settings.ShowDate?now.ToString("ddd d MMM",System.Globalization.CultureInfo.GetCultureInfo("en-US")).ToUpperInvariant():"";
+        if(closedClockKey==day+"|"+time)return;closedClockKey=day+"|"+time;
+        compactClock.Inlines.Clear();
+        if(day.Length>0)compactClock.Inlines.Add(new Run(day+"   "){FontSize=10*Accessibility.TextScale,FontWeight=FontWeights.Medium,Foreground=Accessibility.HighContrast?SystemColors.WindowTextBrush:UI.Brush("#9DA3AD")});
+        compactClock.Inlines.Add(new Run(time));
+    }
     private void RefreshIdleDock()
     {
         if(!idleDockReady)return;
@@ -49,6 +60,7 @@ public sealed partial class OverlayWindow
             else summary.Visibility=closedTitleWave.Visibility==Visibility.Visible?Visibility.Collapsed:Visibility.Visible;
             UpdateAmbientMotion();
         }
+        SetClosedClockText();
         PlaceClosedClock();
         if(idleClosed)summary.Visibility=Visibility.Collapsed;
         // Equal side clearance keeps the date on the dock's center, independent of the clock or character;

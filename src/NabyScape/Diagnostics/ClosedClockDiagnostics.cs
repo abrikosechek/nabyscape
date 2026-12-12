@@ -39,7 +39,7 @@ internal static class ClosedClockDiagnostics
             var slot=ClosedClockLayout.Slot(position,!music);
             if(slot==ClosedClockSlot.Center)check($"Centered clock sits on the dock center {name} (clock {c.Left+c.Width/2:0.0}, dock {dock:0.0})",Math.Abs(c.Left+c.Width/2-dock)<1);
             else if(slot==ClosedClockSlot.Leading)check("Left clock sits left of center "+name,c.Right<dock-20);
-            else check("Right clock sits right of center "+name,c.Left>dock+20);
+            else check("Right clock sits right of center "+name,c.Left+c.Width/2>dock+20);
             if(!music && date.IsVisible){var d=Bounds(date);check("Idle date never overlaps the clock "+name,d.Right<=c.Left+.5 || d.Left>=c.Right-.5);}
             if(music)
             {

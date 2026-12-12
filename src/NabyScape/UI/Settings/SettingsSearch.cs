@@ -58,6 +58,7 @@ public sealed partial class SettingsWindow
         Add("Hover shows active widgets","Content","Hover pages","Show all active widgets in hover","hover semua widget aktif active preview swipe slide");
         Add("Dock size","Layout","Closed island","Closed width","width height ukuran lebar tinggi compact notch bar resize size");
         Add("Notch width","Layout","Closed island","Closed width","notch bar width resize wider narrower size closed dock lebar ukuran ubah");
+        Add("Time on the closed dock","Layout","Closed island","Show time on the closed island","clock time show hide notch bar widget page");
         Add("Clock position on the closed dock","Layout","Closed island","Closed dock clock position","clock time jam waktu center centre tengah left right kiri kanan notch bar position posisi");
         Add("Panel size","Layout","Open panel","Panel width","resize size ukuran besar panel");
         Add("Automatic hide & tuck","Visibility","Automatic tucking","","tuck hide fullscreen fullscreen otomatis sembunyi dock");

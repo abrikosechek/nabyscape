@@ -465,6 +465,7 @@ internal static partial class LocalizationCatalog
         ["{0} · connection unavailable"] = "{0} · koneksi tidak tersedia",
         ["This is the notch bar width. With move and resize handles on, drag a lower corner of the island to resize it on screen."] = "Ini adalah lebar notch bar. Saat pegangan pindah dan ubah ukuran aktif, seret sudut bawah island untuk mengubah ukurannya di layar.",
         ["Clock position"] = "Posisi jam",
+            ["Show time on the closed island"] = "Tampilkan jam di pulau tertutup",
         ["Center keeps the time in the middle while the dock is idle. Music, lyrics, timers and notices take the middle while active, and the time moves right. Closed media None keeps it centered."] = "Tengah menaruh jam di tengah saat dock diam. Musik, lirik, timer, dan notifikasi memakai bagian tengah saat aktif, dan jam pindah ke kanan. Tampilan media tertutup None membuat jam tetap di tengah.",
         ["Switch to the app that starts playing"] = "Pindah ke aplikasi yang mulai memutar",
         ["When the media source is Auto, the dock moves to an app as soon as it starts playing, for example Telegram after Spotify. A source you pick in the media panel stays pinned. Browsers do not take over while your selected app is still playing."] = "Saat sumber media Auto, dock pindah ke aplikasi begitu aplikasi itu mulai memutar, misalnya Telegram setelah Spotify. Sumber yang kamu pilih di panel media tetap terkunci. Browser tidak mengambil alih selama aplikasi pilihanmu masih memutar.",
