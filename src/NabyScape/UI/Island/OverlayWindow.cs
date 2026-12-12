@@ -233,6 +233,7 @@ public sealed partial class OverlayWindow : Window
         RefreshAssistantCharacter();
         RefreshNoticeEdge();QueueNoticeBanner();
         if(TuckRequested){ApplyEnvironmentTuck();return;}
+        ReturnClosedContent();
         motion.OnComplete(()=> {if(expanded || peeking)return;peekPanel.Visibility=Visibility.Collapsed;assistantPeek.Visibility=Visibility.Collapsed;scroll.Visibility=Visibility.Collapsed;SyncAssistantVisibility();});
     }
     public void ToggleVisibility()=>SetVisibility(userHidden || !IsVisible);

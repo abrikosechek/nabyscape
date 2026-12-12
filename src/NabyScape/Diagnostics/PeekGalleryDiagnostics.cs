@@ -43,6 +43,8 @@ internal static class PeekGalleryDiagnostics
         island.PreviewActivity();check("Closed content departs when the island opens",island.DepartingCount>0);
         await Task.Delay(110);Capture(island,Path.Combine(directory,"departing.png"));
         await Task.Delay(1200);check("Departed snapshots are removed",island.DepartingCount==0);
+        island.Collapse();await Task.Delay(170);Capture(island,Path.Combine(directory,"returning.png"));
+        await Task.Delay(1200);island.UpdateLayout();Capture(island,Path.Combine(directory,"returned.png"));
     }
     private static void Capture(OverlayWindow island,string path)
     {
