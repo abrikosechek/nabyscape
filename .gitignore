@@ -11,3 +11,4 @@ test-profile/
 /release-output/
 __pycache__/
 .vercel/
+/CLAUDE.md
