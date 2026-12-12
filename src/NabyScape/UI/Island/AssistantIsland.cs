@@ -14,6 +14,9 @@ public sealed partial class OverlayWindow
     private readonly Border assistantHeaderSpace=new();
     private readonly AssistantOrb closedAssistant=new(){Width=32,Height=32,TrackPointerLocally=false},peekAssistant=new(){Width=72,Height=72,TrackPointerLocally=false};
     private readonly TextBlock assistantGreeting=UI.Text("Hey, I'm here.",17),assistantCaption=UI.Text("Chat or talk, right from your island.",11,UI.Muted);
+    // The mascot in the open island's bottom right corner opens the chat.
+    private readonly AssistantOrb footerAssistant=new(){Width=24,Height=24};
+    private Button assistantFooterButton=null!;
     private readonly DispatcherTimer assistantReplyDismiss=new(){Interval=TimeSpan.FromMilliseconds(500)};
     private AssistantMessage? assistantLastReply;
     private Button assistantTalk=null!;
@@ -63,6 +66,10 @@ public sealed partial class OverlayWindow
         assistantCharacterButton.PreviewMouseLeftButtonDown+=(_,_)=>closedAssistant.Press(true);
         assistantCharacterButton.PreviewMouseLeftButtonUp+=(_,_)=>closedAssistant.Press(false);
         assistantCharacterHost.Children.Add(assistantCharacterButton);visuals.Children.Add(assistantCharacterHost);
+        assistantFooterButton=AssistantOrb.Launcher("Open chat from the island",()=>OpenAssistant(),footerAssistant);assistantFooterButton.Width=assistantFooterButton.Height=24;assistantFooterButton.MinHeight=0;assistantFooterButton.Margin=new(0);assistantFooterButton.HorizontalAlignment=HorizontalAlignment.Right;assistantFooterButton.VerticalAlignment=VerticalAlignment.Center;assistantFooterButton.ToolTip="AI companion · click to chat";
+        assistantFooterButton.MouseEnter+=(_,_)=>footerAssistant.SetHover(true);assistantFooterButton.MouseLeave+=(_,_)=>{footerAssistant.SetHover(false);footerAssistant.Press(false);};
+        assistantFooterButton.PreviewMouseLeftButtonDown+=(_,_)=>footerAssistant.Press(true);assistantFooterButton.PreviewMouseLeftButtonUp+=(_,_)=>footerAssistant.Press(false);
+        footerAssistant.IsVisibleChanged+=(_,_)=>RefreshAssistantVisuals();
         assistantPeek.Visibility=Visibility.Collapsed;assistantPeek.Opacity=0;assistantPeek.HorizontalAlignment=HorizontalAlignment.Center;assistantPeek.VerticalAlignment=VerticalAlignment.Top;
         assistantPeek.RowDefinitions.Add(new());assistantPeek.RowDefinitions.Add(new(){Height=GridLength.Auto});
         var hero=new Grid();hero.ColumnDefinitions.Add(new(){Width=GridLength.Auto});hero.ColumnDefinitions.Add(new());hero.Children.Add(peekAssistant);
@@ -97,7 +104,7 @@ public sealed partial class OverlayWindow
     {
         bool spotify=AssistantSpotifyPlaying;
         void Apply(AssistantOrb orb){if(!orb.IsVisible)return;orb.State=app.Assistant.WakeListening?AssistantState.Listening:app.Assistant.State;orb.Level=app.Assistant.Level;orb.Live=app.Assistant.VoiceConnected || app.Assistant.WakeListening;orb.ReduceMotion=app.Settings.ReduceMotion;orb.Music=spotify;}
-        Apply(closedAssistant);Apply(peekAssistant);
+        Apply(closedAssistant);Apply(peekAssistant);Apply(footerAssistant);
         if(lastAssistantVisualState==app.Assistant.State)return;lastAssistantVisualState=app.Assistant.State;
         if(assistantReplyShowing){RefreshAssistantReplyText();return;}
         assistantGreeting.Text=app.Assistant.State switch{AssistantState.Listening=>"I'm listening.",AssistantState.Thinking=>"Let me think…",AssistantState.Speaking=>"Let's talk.",AssistantState.Approval=>"Your call.",AssistantState.Connecting=>"Connecting…",AssistantState.Error=>"Let's check that.",_=>"Hey, I'm here."};
@@ -109,6 +116,7 @@ public sealed partial class OverlayWindow
         assistantCharacterButton.ToolTip=app.Assistant.VoiceConnected?"Microphone on · click for voice controls":app.Assistant.WakeListening?app.Assistant.WakeStatus:app.Assistant.Desktop.Sharing?"Screen sharing on · click for controls":"AI companion · click to chat";
         double size=Math.Clamp(app.Settings.Height-4,24,32);assistantCharacterButton.MinHeight=size;assistantCharacterButton.Width=assistantCharacterButton.Height=size;closedAssistant.Width=closedAssistant.Height=size;
         assistantHeaderSpace.Width=size+9;assistantHeaderSpace.Visibility=enabled && !FeedbackVisible?Visibility.Visible:Visibility.Collapsed;
+        assistantFooterButton.Visibility=enabled?Visibility.Visible:Visibility.Collapsed;
         assistantCharacterHost.Width=ClosedContentWidth;assistantCharacterHost.Height=app.Settings.Height;
         SyncAssistantVisibility();
         RefreshAssistantVisuals();RefreshIdleDock();

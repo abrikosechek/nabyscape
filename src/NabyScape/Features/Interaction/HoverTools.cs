@@ -43,6 +43,6 @@ public sealed partial class OverlayWindow
         foreach(var toggle in peekTasks.Children.OfType<CheckBox>())if(toggle.Tag is TaskItem task){toggle.IsChecked=task.Done;((TextBlock)toggle.Content).TextDecorations=task.Done?TextDecorations.Strikethrough:null;}
         foreach(var list in new[]{peekTasks,peekClipboard})for(int i=0;i<list.Children.Count;i++)list.Children[i].Visibility=i==0 || peekDetailed?Visibility.Visible:Visibility.Collapsed;
         bool detach=app.Settings.DetachablePreviews && peekId is not ("clips" or "tasks");
-        peekFooter.ColumnDefinitions[3].Width=new(detach?74:0);foreach(FrameworkElement child in peekFooter.Children)if(child.Tag as string=="detach")child.Visibility=detach?Visibility.Visible:Visibility.Collapsed;
+        peekFooter.ColumnDefinitions[2].Width=new(detach?74:0);foreach(FrameworkElement child in peekFooter.Children)if(child.Tag as string=="detach")child.Visibility=detach?Visibility.Visible:Visibility.Collapsed;
     }
 }
