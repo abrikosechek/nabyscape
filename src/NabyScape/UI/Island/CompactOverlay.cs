@@ -72,9 +72,16 @@ public sealed partial class OverlayWindow
             // delay immediately, without constructing controls on the input path.
             if(!DiagnosticRun && !app.Quitting && app.Settings.HoverPeek && app.Settings.CompactLayout)EnsurePeekDeck();
         }));
-        root.MouseEnter+=(_,_)=>{if(DiagnosticRun)return;if(IsTucked){RevealTuckedPreview();return;}leaveDelay.Stop();if(peeking){automaticPreview=false;activityDismiss.Stop();}else{previewKind=activityTitle=activityDetail="";}if(!coverGesture.Pressed && !expanded && !peeking && app.Settings.HoverPeek && app.Settings.CompactLayout && !userHidden && !TuckRequested)hoverDelay.Start();};
-        root.MouseLeave+=(_,_)=>{if(DiagnosticRun)return;hoverDelay.Stop();if(peeking || TuckRequested)leaveDelay.Start();};
-        hoverDelay.Tick+=(_,_)=>{hoverDelay.Stop();if(assistantCharacterButton.IsMouseOver){PreviewAssistant();return;}if(PointerInside() && !expanded && !userHidden && !TuckRequested)PreviewActivity();};
+        root.MouseEnter+=(_,_)=>{if(DiagnosticRun)return;if(IsTucked){RevealTuckedPreview();return;}leaveDelay.Stop();if(peeking){automaticPreview=false;activityDismiss.Stop();}else{previewKind=activityTitle=activityDetail="";}if(HoverCanOpen)hoverDelay.Start();};
+        // MouseEnter fires once per visit. If that attempt did not open the island, the next movement tries again.
+        root.MouseMove+=(_,_)=>{if(DiagnosticRun || hoverBlocked || hoverDelay.IsEnabled || peeking || expanded)return;if(IsTucked)RevealTuckedPreview();else if(HoverCanOpen)hoverDelay.Start();};
+        root.MouseLeave+=(_,_)=>{if(DiagnosticRun)return;hoverBlocked=false;hoverDelay.Stop();if(peeking || TuckRequested)leaveDelay.Start();};
+        hoverDelay.Tick+=(_,_)=>
+        {
+            hoverDelay.Stop();if(!HoverCanOpen || !(root.IsMouseOver || PointerInside()))return;
+            // A tucked dock that has already slid out still opens on hover.
+            tuckPreview=TuckRequested;try{PreviewActivity();}finally{tuckPreview=false;}
+        };
         leaveDelay.Tick+=(_,_)=>
         {
             // A click inside pins the open view until Esc or a click outside.
@@ -124,7 +131,10 @@ public sealed partial class OverlayWindow
     // A click on a button activates the island; hand the keyboard back to the previous app when the pointer leaves.
     private void CollapseOnLeave()
     {bool hadKeyboard=IsActive && !DiagnosticRun;Collapse();if(hadKeyboard && lastExternalForeground!=IntPtr.Zero)SetForegroundWindow(lastExternalForeground);}
-    private void StopHoverTimers(){hoverDelay.Stop();leaveDelay.Stop();detailDelay.Stop();assistantHover.Stop();}
+    // Set when the island is closed under the pointer (Esc, pill click), so it does not reopen until the pointer leaves.
+    private bool hoverBlocked;
+    private bool HoverCanOpen=>!coverGesture.Pressed && !expanded && !peeking && !hoverBlocked && app.Settings.HoverPeek && app.Settings.CompactLayout && !userHidden;
+    private void StopHoverTimers(){hoverDelay.Stop();leaveDelay.Stop();detailDelay.Stop();}
     internal void PreviewActivity()
     {
         if(app.Notifications.Current!=null && !expanded && !peeking && !fileDragActive && !userHidden){OpenNotice();return;}
