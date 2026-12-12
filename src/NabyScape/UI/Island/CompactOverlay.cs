@@ -15,8 +15,8 @@ public sealed partial class OverlayWindow
     private bool peeking,peekPinned;
     internal bool IsPeekPinned=>peekPinned;
     private readonly TextBlock roomTitle=UI.Caption("",12);
-    // Leaves a page opened from the hover view and returns to the pinned island view.
-    private void ReturnToPeek(){if(!expanded)return;string page=peekId;Collapse();OpenPinnedPeek();if(peeking && PeekPages().Contains(page))SelectPeek(page);}
+    // Leaves a page opened from the hover view and returns to the island view; it is not pinned, so leaving still closes it.
+    private void ReturnToPeek(){if(!expanded)return;string page=peekId;Collapse();OpenPinnedPeek(activate:false,pin:false);if(peeking && PeekPages().Contains(page))SelectPeek(page);}
     private string activePage="media";
     private readonly Dictionary<string,FrameworkElement> compactPages=new();
     private readonly Dictionary<string,Button> compactTabs=new();
