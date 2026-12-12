@@ -64,7 +64,7 @@ public sealed partial class OverlayWindow
         UI.LocalizedName(centerViewport,"Notification center");Grid.SetRow(centerViewport,2);content.Children.Add(centerViewport);
         content.MaxHeight=Math.Max(160,HostHeight-40);centerFrame=content;
         noticeCard=new(){Child=content,Width=width-(surface.Notch?64:32),Margin=new(0,16,0,0),VerticalAlignment=VerticalAlignment.Top,HorizontalAlignment=HorizontalAlignment.Center};
-        visuals.Children.Add(noticeCard);compact.IsHitTestVisible=false;compact.Opacity=0;Show();Dimensions();
+        DepartClosedContent();visuals.Children.Add(noticeCard);compact.IsHitTestVisible=false;compact.Opacity=0;Show();Dimensions();
         FillNotificationCenter();
         motion.Go(surface,IslandSurface.SurfaceWidthProperty,width,app.Settings.AnimationMs);
         ResizeNotificationCenter();

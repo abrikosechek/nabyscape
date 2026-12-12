@@ -56,7 +56,7 @@ public sealed partial class OverlayWindow
         double width=Math.Max(260,PeekSurfaceWidth);
         double inset=surface.Notch?30:18;
         noticeCard=new(){Child=hit,Width=width-inset*2,Margin=new(0,surface.Notch?10:12,0,0),VerticalAlignment=VerticalAlignment.Top,HorizontalAlignment=HorizontalAlignment.Center};
-        visuals.Children.Add(noticeCard);compact.IsHitTestVisible=false;compact.Opacity=0;Show();Dimensions();
+        DepartClosedContent();visuals.Children.Add(noticeCard);compact.IsHitTestVisible=false;compact.Opacity=0;Show();Dimensions();
         hit.Measure(new Size(noticeCard.Width,double.PositiveInfinity));
         bannerProgress.Width=Math.Max(0,noticeCard.Width-52);
         motion.Go(surface,IslandSurface.SurfaceWidthProperty,width,app.Settings.AnimationMs);

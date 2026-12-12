@@ -142,10 +142,10 @@ public sealed partial class OverlayWindow
         if(app.Notifications.Current!=null && !expanded && !peeking && !fileDragActive && !userHidden){OpenNotice();return;}
         if(PeekPages().Length==0 || (!app.Settings.CompactLayout && !tuckPreview && !fileDragActive) || (!app.Settings.HoverPeek && !automaticPreview && !tuckPreview && !fileDragActive) || expanded || peeking || userHidden || (TuckRequested && !tuckPreview && !fileDragActive))return;
         // Two-state island: hover opens the full view at once; there is no first, shorter stage.
-        peeking=true;peekPinned=false;RefreshNoticeEdge();SyncAssistantVisibility();Show();Dimensions();ConfigurePerformance();peekDetailed=!CompactAutoPreview;detailDelay.Stop();
+        bool departed=DepartClosedContent();peeking=true;peekPinned=false;RefreshNoticeEdge();SyncAssistantVisibility();Show();Dimensions();ConfigurePerformance();peekDetailed=!CompactAutoPreview;detailDelay.Stop();
         scroll.Visibility=Visibility.Collapsed;compact.IsHitTestVisible=false;Motion.Fade(compact,0,140);
         PreparePeekDeck();
-        peekPanel.Visibility=Visibility.Visible;peekPanel.IsHitTestVisible=true;Motion.Enter(peekPanel,-10);
+        peekPanel.Visibility=Visibility.Visible;peekPanel.IsHitTestVisible=true;Motion.Enter(peekPanel,departed?10:-10);if(departed)Motion.Appear(peekPanel,90,300);
         motion.Go(surface,IslandSurface.SurfaceWidthProperty,PeekSurfaceWidth,OpenMs);
         motion.Go(surface,IslandSurface.SurfaceHeightProperty,PeekHeight,OpenMs);motion.Go(surface,IslandSurface.GlassLiftProperty,1,OpenMs);motion.OnComplete(()=>{});UpdatePeek();WakeLiveRendering();
     }

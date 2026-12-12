@@ -38,6 +38,11 @@ internal static class PeekGalleryDiagnostics
         island.TestAutomaticTrack();await Task.Delay(900);island.SelectPeek("media");await Task.Delay(150);Capture(island,Path.Combine(directory,"peek-expanding.png"));
         await Task.Delay(900);island.UpdateLayout();Capture(island,Path.Combine(directory,"peek-expanded.png"));
         check("A compact preview promotes to the full view in place",island.PeekDetailed && island.PaintedHeight>=s.HoverHeight-1);
+        // Opening from closed: the closed content lifts away as snapshots that remove themselves.
+        island.Collapse();await Task.Delay(1200);island.UpdateLayout();Capture(island,Path.Combine(directory,"closed.png"));
+        island.PreviewActivity();check("Closed content departs when the island opens",island.DepartingCount>0);
+        await Task.Delay(110);Capture(island,Path.Combine(directory,"departing.png"));
+        await Task.Delay(1200);check("Departed snapshots are removed",island.DepartingCount==0);
     }
     private static void Capture(OverlayWindow island,string path)
     {

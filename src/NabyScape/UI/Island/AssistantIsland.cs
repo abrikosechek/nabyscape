@@ -126,10 +126,10 @@ public sealed partial class OverlayWindow
     {
         if(expanded || userHidden || !AssistantCharacterAvailable || (TuckRequested && !tuckPreview))return;
         assistantPeekRevision++;assistantReplyShowing=reply;ApplyAssistantPeekMode();
-        HideNotice();EndPeekGesture();StopHoverTimers();if(!reply && assistantPendingReply==null)assistantReplyDismiss.Stop();automaticPreview=false;activityDismiss.Stop();peeking=true;assistantPeeking=true;peekDetailed=true;Show();Dimensions();
+        bool departed=DepartClosedContent();HideNotice();EndPeekGesture();StopHoverTimers();if(!reply && assistantPendingReply==null)assistantReplyDismiss.Stop();automaticPreview=false;activityDismiss.Stop();peeking=true;assistantPeeking=true;peekDetailed=true;Show();Dimensions();
         peekPanel.Visibility=Visibility.Collapsed;scroll.Visibility=Visibility.Collapsed;compact.IsHitTestVisible=false;Motion.Fade(compact,0,100);
         double width=PeekSurfaceWidth,height=AssistantPeekHeight;LayoutAssistantPeek();assistantPeek.Visibility=Visibility.Visible;assistantPeek.IsHitTestVisible=true;
-        AssistantIslandChanged();Motion.Fade(assistantPeek,1,app.Settings.AnimationMs);Motion.Enter(peekAssistant,8);Motion.Enter(assistantPeekWords,6,Motion.Enabled?60:0);
+        AssistantIslandChanged();Motion.Fade(assistantPeek,1,app.Settings.AnimationMs);if(departed)Motion.Appear(assistantPeek,90,300);Motion.Enter(peekAssistant,8);Motion.Enter(assistantPeekWords,6,Motion.Enabled?60:0);
         motion.Go(surface,IslandSurface.SurfaceWidthProperty,width,app.Settings.AnimationMs);motion.Go(surface,IslandSurface.SurfaceHeightProperty,height,app.Settings.AnimationMs);motion.Go(surface,IslandSurface.GlassLiftProperty,1,app.Settings.AnimationMs);
         outside?.Dispose();outside=DiagnosticRun?null:new OutsideClick(this,Collapse,p=>VisiblePoint(p));SyncAssistantVisibility();WakeLiveRendering();
     }
