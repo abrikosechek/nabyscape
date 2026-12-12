@@ -207,7 +207,7 @@ public sealed partial class OverlayWindow : Window
         scroll.Visibility=Visibility.Visible;scroll.IsHitTestVisible=true;
         ConfigurePerformance();motion.Go(surface,IslandSurface.SurfaceWidthProperty,expandedWidth,app.Settings.AnimationMs);motion.Go(surface,IslandSurface.SurfaceHeightProperty,expandedHeight,app.Settings.AnimationMs);motion.OnComplete(()=>{});
         motion.Go(surface,IslandSurface.GlassLiftProperty,1,app.Settings.AnimationMs);WakeLiveRendering();
-        Motion.Fade(scroll,1,Math.Min(260,app.Settings.AnimationMs));if(departed)Motion.Appear(scroll,90,300);Motion.To(bodySlide,TranslateTransform.YProperty,0,320);
+        Motion.Fade(scroll,1,Math.Min(260,app.Settings.AnimationMs));if(departed){Motion.Appear(scroll,ArrivalHold,ArrivalFade);bodySlide.BeginAnimation(TranslateTransform.YProperty,null);bodySlide.Y=ArrivalRise;}Motion.To(bodySlide,TranslateTransform.YProperty,0,320);
         if(activate){Activate();if(app.Settings.CompactLayout && compactTabs.TryGetValue(activePage,out var focusTab))focusTab.Focus();else scroll.Focus();}outside?.Dispose();outside=DiagnosticRun?null:new OutsideClick(this,DismissMediaOrCollapse,p=>VisiblePoint(p) || OwnedPopupOpen,WakeLiveRendering,()=>!liveRendering && app.Settings.GlassStyle && app.Settings.LiveActivity && Motion.Enabled);Update();
     }
     // Two-state island: explicit opens (hotkey, click, tray) show the hover view pinned until Esc or a click outside.

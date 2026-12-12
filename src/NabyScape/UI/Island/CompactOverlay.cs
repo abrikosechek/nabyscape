@@ -145,7 +145,7 @@ public sealed partial class OverlayWindow
         bool departed=DepartClosedContent();peeking=true;peekPinned=false;RefreshNoticeEdge();SyncAssistantVisibility();Show();Dimensions();ConfigurePerformance();peekDetailed=!CompactAutoPreview;detailDelay.Stop();
         scroll.Visibility=Visibility.Collapsed;compact.IsHitTestVisible=false;Motion.Fade(compact,0,140);
         PreparePeekDeck();
-        peekPanel.Visibility=Visibility.Visible;peekPanel.IsHitTestVisible=true;Motion.Enter(peekPanel,departed?10:-10);if(departed)Motion.Appear(peekPanel,90,300);
+        peekPanel.Visibility=Visibility.Visible;peekPanel.IsHitTestVisible=true;if(departed)FlyIn(peekPanel);else Motion.Enter(peekPanel,-10);
         motion.Go(surface,IslandSurface.SurfaceWidthProperty,PeekSurfaceWidth,OpenMs);
         motion.Go(surface,IslandSurface.SurfaceHeightProperty,PeekHeight,OpenMs);motion.Go(surface,IslandSurface.GlassLiftProperty,1,OpenMs);motion.OnComplete(()=>{});UpdatePeek();WakeLiveRendering();
     }

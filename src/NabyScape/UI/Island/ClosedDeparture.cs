@@ -24,7 +24,7 @@ public sealed partial class OverlayWindow
         ClearDeparted();
         if(departing.Parent==null){Panel.SetZIndex(departing,5);visuals.Children.Add(departing);}
         departing.Width=compact.ActualWidth;departing.Height=compact.ActualHeight;
-        double half=compact.ActualWidth/2,rise=app.Settings.Height*.9+4,ms=Math.Max(260,app.Settings.AnimationMs);
+        double half=compact.ActualWidth/2,rise=app.Settings.Height+12,ms=Math.Clamp(app.Settings.AnimationMs*.55,170,340);
         double dpi=VisualTreeHelper.GetDpi(this).DpiScaleX;
         var elements=header.Children.OfType<FrameworkElement>().ToList();
         if(assistantCharacterHost.Visibility==Visibility.Visible)elements.Add(assistantCharacterHost);
@@ -40,11 +40,11 @@ public sealed partial class OverlayWindow
             var move=new TranslateTransform();var ghost=new Image{Source=bitmap,Width=width,Height=height,RenderTransform=move};
             Canvas.SetLeft(ghost,origin.X);Canvas.SetTop(ghost,origin.Y);departing.Children.Add(ghost);
             // The farther from the middle, the farther it drifts sideways.
-            double offset=origin.X+width/2-half,drift=Math.Abs(offset)<6?0:Math.Sign(offset)*(6+16*Math.Min(1,Math.Abs(offset)/half));
-            var travel=new SineEase{EasingMode=EasingMode.EaseInOut};var time=TimeSpan.FromMilliseconds(ms);
+            double offset=origin.X+width/2-half,drift=Math.Abs(offset)<6?0:Math.Sign(offset)*(12+24*Math.Min(1,Math.Abs(offset)/half));
+            var travel=new ExponentialEase{Exponent=3,EasingMode=EasingMode.EaseOut};var time=TimeSpan.FromMilliseconds(ms);
             move.BeginAnimation(TranslateTransform.XProperty,new DoubleAnimation(0,drift,time){EasingFunction=travel});
             move.BeginAnimation(TranslateTransform.YProperty,new DoubleAnimation(0,-rise,time){EasingFunction=travel});
-            var fade=new DoubleAnimation(ghost.Opacity,0,time){EasingFunction=new SineEase{EasingMode=EasingMode.EaseIn}};
+            var fade=new DoubleAnimation(ghost.Opacity,0,time){EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseIn}};
             fade.Completed+=(_,_)=>{if(revision==departure)departing.Children.Remove(ghost);};
             ghost.BeginAnimation(OpacityProperty,fade);
         }
@@ -52,5 +52,8 @@ public sealed partial class OverlayWindow
         if(departing.Children.Count==0)return false;
         compact.BeginAnimation(OpacityProperty,null);compact.Opacity=0;return true;
     }
+    // The arriving content flies in from below, just as briskly.
+    private static void FlyIn(FrameworkElement element){Motion.Enter(element,ArrivalRise);Motion.Appear(element,ArrivalHold,ArrivalFade);}
+    private const double ArrivalRise=26,ArrivalHold=40,ArrivalFade=160;
     private void ClearDeparted(){departure++;departing.Children.Clear();}
 }
