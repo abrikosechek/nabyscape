@@ -67,7 +67,7 @@ public sealed partial class OverlayWindow
             InvalidateSystemMonitor();StopLiveRendering();liveTick.Stop();ClearFeedback();
         }
         if(!Motion.Enabled){tuckMotion.Dispose();tuckSlide.X=destinationX;tuckSlide.Y=destination;}
-        else {tuckMotion.Go(tuckSlide,TranslateTransform.YProperty,destination,app.Settings.AnimationMs);tuckMotion.Go(tuckSlide,TranslateTransform.XProperty,destinationX,app.Settings.AnimationMs);}
+        else {double slide=value?app.Settings.AnimationMs:OpenMs;tuckMotion.Go(tuckSlide,TranslateTransform.YProperty,destination,slide);tuckMotion.Go(tuckSlide,TranslateTransform.XProperty,destinationX,slide);}
         if(changed && !value)ConfigureLiveActivity();
         if(changed && !value)RefreshIdleDock();
     }

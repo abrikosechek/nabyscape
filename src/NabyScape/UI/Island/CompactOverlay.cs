@@ -135,17 +135,19 @@ public sealed partial class OverlayWindow
     private bool hoverBlocked;
     private bool HoverCanOpen=>!coverGesture.Pressed && !expanded && !peeking && !hoverBlocked && app.Settings.HoverPeek && app.Settings.CompactLayout && !userHidden;
     private void StopHoverTimers(){hoverDelay.Stop();leaveDelay.Stop();detailDelay.Stop();}
+    // Opening is the motion the eye follows, so its spring is slower than the other transitions.
+    private double OpenMs=>app.Settings.AnimationMs*1.5;
     internal void PreviewActivity()
     {
         if(app.Notifications.Current!=null && !expanded && !peeking && !fileDragActive && !userHidden){OpenNotice();return;}
         if(PeekPages().Length==0 || (!app.Settings.CompactLayout && !tuckPreview && !fileDragActive) || (!app.Settings.HoverPeek && !automaticPreview && !tuckPreview && !fileDragActive) || expanded || peeking || userHidden || (TuckRequested && !tuckPreview && !fileDragActive))return;
         // Two-state island: hover opens the full view at once; there is no first, shorter stage.
         peeking=true;peekPinned=false;RefreshNoticeEdge();SyncAssistantVisibility();Show();Dimensions();ConfigurePerformance();peekDetailed=true;detailDelay.Stop();
-        scroll.Visibility=Visibility.Collapsed;compact.IsHitTestVisible=false;Motion.Fade(compact,0,80);
+        scroll.Visibility=Visibility.Collapsed;compact.IsHitTestVisible=false;Motion.Fade(compact,0,140);
         PreparePeekDeck();
-        peekPanel.Visibility=Visibility.Visible;peekPanel.IsHitTestVisible=true;Motion.Fade(peekPanel,1,160);
-        motion.Go(surface,IslandSurface.SurfaceWidthProperty,PeekSurfaceWidth,app.Settings.AnimationMs);
-        motion.Go(surface,IslandSurface.SurfaceHeightProperty,peekDetailed?PeekExpandedHeight:100,app.Settings.AnimationMs);motion.Go(surface,IslandSurface.GlassLiftProperty,1,app.Settings.AnimationMs);motion.OnComplete(()=>{});UpdatePeek();WakeLiveRendering();
+        peekPanel.Visibility=Visibility.Visible;peekPanel.IsHitTestVisible=true;Motion.Enter(peekPanel,-10);
+        motion.Go(surface,IslandSurface.SurfaceWidthProperty,PeekSurfaceWidth,OpenMs);
+        motion.Go(surface,IslandSurface.SurfaceHeightProperty,peekDetailed?PeekExpandedHeight:100,OpenMs);motion.Go(surface,IslandSurface.GlassLiftProperty,1,OpenMs);motion.OnComplete(()=>{});UpdatePeek();WakeLiveRendering();
     }
     private void UpdatePeek()
     {
