@@ -54,6 +54,8 @@ public sealed partial class Settings
     public bool SmartActivities { get; set; } = true;
     public bool AlbumAccent { get; set; } = true;
     public bool TwoStageHover { get; set; } = true;
+    // Two-state island (fork): hover opens one full view sized between the old hover preview and panel.
+    public bool TwoStateIsland { get; set; }
     public double PanelWidth { get; set; }=384;
     public double PanelMaxHeight { get; set; }=408;
     public double PanelPadding { get; set; }=32;
@@ -146,7 +148,11 @@ public sealed partial class Settings
         Horizontal=Clamp(Horizontal,0,100,50); Top=Clamp(Top,0,3000,0); Opacity=Clamp(Opacity,.65,1,1);
         AnimationMs=Clamp(AnimationMs,0,600,420);
         PanelWidth=Clamp(PanelWidth,300,960,384);PanelMaxHeight=Clamp(PanelMaxHeight,240,1100,408);PanelPadding=Clamp(PanelPadding,16,40,32);PanelScale=Clamp(PanelScale,.85,1.25,1);SectionGap=Clamp(SectionGap,8,28,18);
-        HoverWidth=Clamp(HoverWidth,300,760,350);HoverHeight=Clamp(HoverHeight,184,440,192);HoverDelayMs=Math.Clamp(HoverDelayMs,80,900);HoverDetailDelayMs=Math.Clamp(HoverDetailDelayMs,200,1200);SwipeDistance=Clamp(SwipeDistance,24,100,48);GlassStrength=Clamp(GlassStrength,0,1,1);
+        HoverWidth=Clamp(HoverWidth,300,760,350);HoverHeight=Clamp(HoverHeight,184,440,192);
+        // One-time migration to the two-state island: the open view sits halfway between the old hover preview and panel.
+        if(!TwoStateIsland){HoverWidth=Clamp(Math.Round((HoverWidth+PanelWidth)/2),300,760,367);HoverHeight=Clamp(Math.Round((HoverHeight+PanelMaxHeight)/2),184,440,300);TwoStateIsland=true;}
+        CompactLayout=true;HoverPeek=true;TwoStageHover=false;
+        HoverDelayMs=Math.Clamp(HoverDelayMs,80,900);HoverDetailDelayMs=Math.Clamp(HoverDetailDelayMs,200,1200);SwipeDistance=Clamp(SwipeDistance,24,100,48);GlassStrength=Clamp(GlassStrength,0,1,1);
         var hoverIds=HoverPagePolicy.Ids;HoverViews=(HoverViews??new()).Where(v=>v!=null && hoverIds.Contains(v.Id)).DistinctBy(v=>v.Id).ToList();foreach(var id in hoverIds)if(!HoverViews.Any(v=>v.Id==id))HoverViews.Add(new(){Id=id,Enabled=id is not ("system" or "clips" or "tasks" or "stopwatch")});
         Tools=(Tools??new()).Where(t=>t!=null && ToolNames.ContainsKey(t.Id)).DistinctBy(t=>t.Id).ToList();foreach(var id in ToolNames.Keys)if(!Tools.Any(t=>t.Id==id))Tools.Add(new(){Id=id});
         if(Performance is not ("Auto" or "Hemat" or "Maksimal"))Performance="Auto";
