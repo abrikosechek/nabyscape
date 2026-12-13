@@ -10,6 +10,9 @@ internal static partial class LocalizationCatalog
     private static readonly Dictionary<string, string> Ukrainian = new(StringComparer.Ordinal)
     {
         ["Settings"] = "Налаштування",
+        ["Brightness"] = "Яскравість",
+        ["Screen brightness"] = "Яскравість екрана",
+        ["Not supported by this display"] = "Цей екран не підтримує регулювання",
         ["General"] = "Загальні",
         ["Look & colors"] = "Вигляд і кольори",
         ["Ambience"] = "Підсвічування",

@@ -10,6 +10,9 @@ internal static partial class LocalizationCatalog
     private static readonly Dictionary<string, string> Korean = new(StringComparer.Ordinal)
     {
         ["Settings"] = "설정",
+        ["Brightness"] = "밝기",
+        ["Screen brightness"] = "화면 밝기",
+        ["Not supported by this display"] = "이 디스플레이는 밝기 조절을 지원하지 않습니다",
         ["General"] = "일반",
         ["Look & colors"] = "모양 및 색상",
         ["Ambience"] = "분위기",

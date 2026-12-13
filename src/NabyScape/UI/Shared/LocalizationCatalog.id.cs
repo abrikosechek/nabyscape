@@ -10,6 +10,9 @@ internal static partial class LocalizationCatalog
     private static readonly Dictionary<string, string> Indonesian = new(StringComparer.Ordinal)
     {
         ["Settings"] = "Pengaturan",
+        ["Brightness"] = "Kecerahan",
+        ["Screen brightness"] = "Kecerahan layar",
+        ["Not supported by this display"] = "Layar ini tidak mendukung pengaturan kecerahan",
         ["General"] = "Umum",
         ["Look & colors"] = "Tampilan & warna",
         ["Ambience"] = "Ambiens",

@@ -10,6 +10,9 @@ internal static partial class LocalizationCatalog
     private static readonly Dictionary<string, string> Russian = new(StringComparer.Ordinal)
     {
         ["Settings"] = "Настройки",
+        ["Brightness"] = "Яркость",
+        ["Screen brightness"] = "Яркость экрана",
+        ["Not supported by this display"] = "Этот экран не поддерживает регулировку",
         ["General"] = "Общие",
         ["Look & colors"] = "Вид и цвета",
         ["Ambience"] = "Подсветка",

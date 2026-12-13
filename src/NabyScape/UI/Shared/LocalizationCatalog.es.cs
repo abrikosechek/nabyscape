@@ -10,6 +10,9 @@ internal static partial class LocalizationCatalog
     private static readonly Dictionary<string, string> Spanish = new(StringComparer.Ordinal)
     {
         ["Settings"] = "Ajustes",
+        ["Brightness"] = "Brillo",
+        ["Screen brightness"] = "Brillo de la pantalla",
+        ["Not supported by this display"] = "Esta pantalla no permite ajustar el brillo",
         ["General"] = "General",
         ["Look & colors"] = "Aspecto y colores",
         ["Ambience"] = "Ambiente",

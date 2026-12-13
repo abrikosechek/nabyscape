@@ -65,6 +65,7 @@ public sealed partial class SettingsWindow
         ["Focus duration"]="Length of the next work session. Does not change an active session.",
         ["Break duration"]="Length of the next break after a work session.",
         ["Media"]="Shows song artwork, playback controls and media-session selection.",
+        ["Brightness"]="A slider for the brightness of the display the island is on.",
         ["Volume"]="Shows the Windows master volume and access to the app mixer.",
         ["Timer"]="Adds a countdown with pause, reset and completion notifications.",
         ["Focus mode"]="Adds work and break sessions using your chosen durations.",

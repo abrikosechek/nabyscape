@@ -125,7 +125,7 @@ public sealed partial class OverlayWindow
         {
             var view=id switch
             {
-                "stopwatch"=>(FrameworkElement)new StopwatchView(app,glance:true),"calendar"=>BuildPeekCalendar(),"notes"=>BuildPeekNote(),"files"=>BuildPeekShelf(),"system"=>BuildPeekSystem(),"clips" or "tasks"=>BuildToolPeek(id),_=>BuildExtraPeek(id)
+                "stopwatch"=>(FrameworkElement)new StopwatchView(app,glance:true),"calendar"=>BuildPeekCalendar(),"notes"=>BuildPeekNote(),"files"=>BuildPeekShelf(),"system"=>BuildPeekSystem(),"clips" or "tasks"=>BuildToolPeek(id),"brightness"=>BuildPeekBrightness(),_=>BuildExtraPeek(id)
             };
             AddPeekView(id,view);
         }
@@ -241,6 +241,7 @@ public sealed partial class OverlayWindow
         var enabled=HoverPagePolicy.Pages(app.Settings);
         foreach(var fields in peekClocks.Where(dial=>dial.page==peekId)){var c=PeekClock(fields.id);bool shown=enabled.Contains(fields.id);fields.column.Visibility=shown?Visibility.Visible:Visibility.Collapsed;if(fields.column.Parent is Grid dials)dials.ColumnDefinitions[Grid.GetColumn(fields.column)].Width=new(shown?1:0,GridUnitType.Star);double remaining=c.Remaining(now);fields.time.Text=remaining>0?c.Display(now):Countdown.FormatSeconds((fields.id=="timer"?5:app.Settings.FocusMinutes)*60);fields.detail.Text=fields.id=="focus"?(c.Phase=="break"?"Break":"Focus"):"Timer";if(remaining>0 && !c.Running)fields.detail.Text+=" · paused";if(automaticPreview && previewKind==fields.id && activityTitle.Length>0){fields.detail.Text=activityTitle;fields.time.Text=remaining>0?c.Display(now):"00:00";}fields.progress.Value=remaining>0?c.Progress(now):0;Motion.Icon(fields.toggle,c.Running?"pause":"play",14);}
         if(peekViews.ContainsKey("calendar") && peekId=="calendar"){peekEvent=app.Calendar.Events.Where(e=>e.End>now).OrderBy(e=>e.Start).FirstOrDefault();peekEventTitle.Text=peekEvent?.Title??"No upcoming events";var day=peekEvent==null?DateTime.Now:peekEvent.Start.ToLocalTime().DateTime;peekEventDay.Text=day.Day.ToString();peekEventMonth.Text=day.ToString("ddd · MMM");peekEventTime.Text=peekEvent==null?DateTime.Now.ToString("ddd, d MMM"):peekEvent.Start<=now?"Now · until "+peekEvent.End.ToLocalTime().ToString("HH:mm"):peekEvent.Start.ToLocalTime().ToString("ddd, d MMM · HH:mm");peekJoin.Visibility=peekEvent?.MeetingUrl.Length>0?Visibility.Visible:Visibility.Collapsed;}
+        if(peekId=="brightness")RefreshPeekBrightness();
         if(peekViews.ContainsKey("files") && peekId=="files"){var file=app.Productivity.Shelf.LastOrDefault();peekFilePath=file?.Exists==true?file.Path:null;if(peekShelfArtPath!=peekFilePath){peekShelfArtPath=peekFilePath;peekShelfArt.Source=null;peekShelfArt.Visibility=peekFilePath==null?Visibility.Collapsed:Visibility.Visible;if(peekFilePath!=null)_=LoadPeekShelfArtwork(peekFilePath);}peekShelfName.Text=file?.Name??"Drop files onto the notch";peekShelfName.HorizontalAlignment=file==null?HorizontalAlignment.Center:HorizontalAlignment.Left;peekShelfCount.Text=app.Productivity.Shelf.Count==0?"File shelf":$"{app.Productivity.Shelf.Count} staged · drag a file out";peekShelfFile.IsEnabled=peekFilePath!=null;}
     }
 }

@@ -127,6 +127,10 @@
       "Enabled": true
     },
     {
+      "Id": "brightness",
+      "Enabled": true
+    },
+    {
       "Id": "weather",
       "Enabled": true
     },
@@ -244,6 +248,10 @@
       "Enabled": true
     },
     {
+      "Id": "brightness",
+      "Enabled": true
+    },
+    {
       "Id": "timer",
       "Enabled": true
     },
@@ -316,6 +324,7 @@
   "AmbientWidgets": [
     "media",
     "volume",
+    "brightness",
     "timer",
     "stopwatch",
     "focus",

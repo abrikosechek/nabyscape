@@ -23,7 +23,7 @@ public sealed partial class OverlayWindow
     {
         if(!app.Settings.ReactiveFeedback || !(brightness?app.Settings.BrightnessFeedback:app.Settings.VolumeFeedback) || !IsVisible || userHidden)return;
         // The open view keeps its content; the level drops in from the top instead.
-        if(expanded || peeking){if(brightness || !VolumeControlOnScreen)ShowLevelStrip(brightness,level,muted);return;}
+        if(expanded || peeking){if(brightness && BrightnessControlOnScreen)ShowPeekBrightness((int)Math.Round(level*100));else if(brightness || !VolumeControlOnScreen)ShowLevelStrip(brightness,level,muted);return;}
         if(TuckRequested && !CanUntuckForFeedback)return;
         feedbackBrightness=brightness;
         feedbackText=muted?"Muted":$"{Math.Clamp(level,0,1)*100:0}%";
