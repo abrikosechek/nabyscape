@@ -36,7 +36,7 @@ internal sealed class ColorPicker : StackPanel
         <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="Slider"><Grid Height="24"><Border Height="12" CornerRadius="6" Background="{TemplateBinding Background}"/><Track x:Name="PART_Track" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" Value="{TemplateBinding Value}"><Track.DecreaseRepeatButton><RepeatButton Command="Slider.DecreaseLarge" Focusable="False" Opacity="0"/></Track.DecreaseRepeatButton><Track.Thumb><Thumb Width="12" Height="20"><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="#1B1D22" BorderBrush="White" BorderThickness="2" CornerRadius="6"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb><Track.IncreaseRepeatButton><RepeatButton Command="Slider.IncreaseLarge" Focusable="False" Opacity="0"/></Track.IncreaseRepeatButton></Track></Grid></ControlTemplate>
         """);UI.Named(hue,name+" hue");detail.Children.Add(hue);
         hue.ValueChanged+=(_,_)=>{if(!updating){field.Hue=hue.Value;Set(FromHsv(field.Hue,field.Saturation,field.Value),false);}};
-        hue.PreviewMouseLeftButtonUp+=(_,_)=>Commit();hue.LostKeyboardFocus+=(_,_)=>Commit();
+        hue.PreviewMouseLeftButtonUp+=(_,_)=>{if(!SliderGlide.IsActive(hue))Commit();};SliderGlide.OnSettled(hue,Commit);hue.LostKeyboardFocus+=(_,_)=>Commit();
         field.Changed+=()=>Set(FromHsv(field.Hue,field.Saturation,field.Value),false);field.Committed+=Commit;
         var channels=new Grid();for(int i=0;i<3;i++)channels.ColumnDefinitions.Add(new());
         for(int i=0;i<3;i++)

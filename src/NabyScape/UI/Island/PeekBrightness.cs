@@ -32,7 +32,7 @@ public sealed partial class OverlayWindow
             if(!brightnessSync && !brightnessEasing && !DiagnosticRun)DisplayBrightness.Set(brightnessDevice,brightnessBounds,(int)Math.Round(slider.Value));
         };
         // A grab takes over from a running animation.
-        slider.PreviewMouseDown+=(_,_)=>StopBrightnessEasing();slider.PreviewKeyDown+=(_,_)=>StopBrightnessEasing();
+        slider.PreviewMouseLeftButtonDown+=(_,_)=>StopBrightnessEasing();slider.PreviewKeyDown+=(_,_)=>StopBrightnessEasing();
         body.Children.Add(value);body.Children.Add(detail);body.Children.Add(slider);
         return PeekPageGrid(PeekHeader(PeekName("brightness")),body);
     }
@@ -55,7 +55,7 @@ public sealed partial class OverlayWindow
     {
         var slider=peekBrightness!;
         // Never pull the thumb out of the hand that drags it.
-        if(slider.IsMouseCaptureWithin)return;
+        if(slider.IsMouseCaptureWithin || SliderGlide.IsActive(slider))return;
         double from=slider.Value;StopBrightnessEasing();
         slider.IsEnabled=true;Motion.Text(peekBrightnessDetail,"Screen brightness");
         brightnessSync=true;slider.Value=level;brightnessSync=false;

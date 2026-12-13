@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media.Animation;
 using System.Windows.Media;
 
 namespace NabyScape;
@@ -32,7 +33,9 @@ public sealed partial class OverlayWindow
     private double PreviewPeekSeek(MouseEventArgs e)
     {
         double width=peekProgress.ActualWidth,target=width>0?Math.Clamp(e.GetPosition(peekProgress).X/width,0,1):0;
-        peekProgress.Value=target;return target;
+        double from=peekProgress.Value;peekProgress.BeginAnimation(ProgressBar.ValueProperty,null);peekProgress.Value=target;
+        if(Motion.Enabled)peekProgress.BeginAnimation(ProgressBar.ValueProperty,new DoubleAnimation(from,target,TimeSpan.FromMilliseconds(220)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop});
+        return target;
     }
     private async Task CommitSeek(double fraction)
     {

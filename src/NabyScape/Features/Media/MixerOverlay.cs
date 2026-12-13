@@ -115,7 +115,7 @@ public sealed partial class OverlayWindow
         slider.ValueChanged+=(_,_)=>{percent.Text=Math.Round(slider.Value)+"%";if(!refreshing)pending=true;};
         void Commit(){if(!pending)return;pending=false;ApplyMixer(item.Target,slider.Value/100,null);}
         slider.AddHandler(Thumb.DragCompletedEvent,new DragCompletedEventHandler((_,_)=>Commit()));
-        slider.PreviewMouseLeftButtonUp+=(_,_)=>Commit();slider.PreviewKeyUp+=(_,e)=>{if(MixerVolumeKey(e.Key))Commit();};
+        slider.PreviewMouseLeftButtonUp+=(_,_)=>{if(!SliderGlide.IsActive(slider))Commit();};SliderGlide.OnSettled(slider,Commit);slider.PreviewKeyUp+=(_,e)=>{if(MixerVolumeKey(e.Key))Commit();};
         slider.LostKeyboardFocus+=(_,_)=>Commit();
         return (panel,latest=>
         {
@@ -140,7 +140,7 @@ public sealed partial class OverlayWindow
         FrameworkElement icon=item.Target.Scope==MixerScope.Apps?new MixerAppIcon(item):Icons.Create("volume",20,UI.Muted);
         icon.Width=20;icon.Height=20;icon.VerticalAlignment=VerticalAlignment.Center;icon.Margin=new(0,0,8,0);
         var percent=UI.Text(Math.Round(item.Volume*100)+"%",11,UI.Muted);percent.Width=38;percent.TextAlignment=TextAlignment.Right;percent.VerticalAlignment=VerticalAlignment.Center;
-        var slider=new Slider{Minimum=0,Maximum=100,Value=item.Volume*100,SmallChange=1,LargeChange=5,TickFrequency=1,IsSnapToTickEnabled=true,IsMoveToPointEnabled=true,Height=24,VerticalAlignment=VerticalAlignment.Center};UI.Named(slider,accessible+" volume percent");slider.ToolTip=accessible+" volume";
+        var slider=new Slider{Minimum=0,Maximum=100,Value=item.Volume*100,SmallChange=1,LargeChange=5,TickFrequency=1,IsSnapToTickEnabled=true,Height=24,VerticalAlignment=VerticalAlignment.Center};UI.Named(slider,accessible+" volume percent");slider.ToolTip=accessible+" volume";
         // The global button style adds a trailing margin; reserve the full 30 DIP mute target.
         mute.Margin=new Thickness(0);
         var panel=new ResponsiveMixerRow(icon,header,slider,percent,mute);
