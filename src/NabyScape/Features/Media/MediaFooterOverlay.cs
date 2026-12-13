@@ -33,7 +33,7 @@ public sealed partial class OverlayWindow
     {
         if(control.Parent is Panel panel)panel.Children.Remove(control);else if(control.Parent is Decorator decorator)decorator.Child=null;else if(control.Parent is ContentControl content)content.Content=null;
     }
-    private void RefreshMediaControls(bool sources=false)=>mediaControls?.Refresh(volume.IsMouseCaptureWithin || volume.IsKeyboardFocusWithin?volume.Value:app.Audio.Volume*100,app.Audio.Muted,app.Audio.Available,sources);
+    private void RefreshMediaControls(bool sources=false)=>mediaControls?.Refresh(volume.IsMouseCaptureWithin || volume.IsKeyboardFocusWithin || SliderGlide.IsActive(volume)?volume.Value:app.Audio.Volume*100,app.Audio.Muted,app.Audio.Available,sources);
     private void DismissMediaOrCollapse()
     {
         // Deactivation and the outside-click hook can describe the same click.

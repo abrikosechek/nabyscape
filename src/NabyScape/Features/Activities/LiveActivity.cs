@@ -182,7 +182,7 @@ public sealed partial class OverlayWindow
         }
         if(peeking && !assistantPeeking && timelineDuration>0 && app.Media.Playing && !peekSeeking)peekProgress.Value=Math.Clamp((timelineElapsed+(now-timelineAt).TotalSeconds)/timelineDuration,0,1);
         else if(peeking && !assistantPeeking && session!=null)peekProgress.Value=session.Progress(now);
-        if(expanded && activePage=="media" && timelineDuration>0 && app.Media.Playing && !seekSlider.IsMouseCaptureWithin && !seekSlider.IsKeyboardFocusWithin && !seekDelay.IsEnabled)
+        if(expanded && activePage=="media" && timelineDuration>0 && app.Media.Playing && !seekSlider.IsMouseCaptureWithin && !seekSlider.IsKeyboardFocusWithin && !SliderGlide.IsActive(seekSlider) && !seekDelay.IsEnabled)
         {
             updating=true;try{seekSlider.Value=Math.Clamp((timelineElapsed+(now-timelineAt).TotalSeconds)/timelineDuration,0,1);}finally{updating=false;}
         }
