@@ -190,7 +190,7 @@ public sealed partial class OverlayWindow
     private void UpdateAudioFeedback()
     {
         RefreshFeedback();var audio=app.Audio;if(!audio.Available)return;
-        if(audioSeen && app.Settings.ReactiveFeedback && app.Settings.VolumeFeedback && !expanded && !peeking && IsVisible && !TuckRequested && !userHidden)
+        if(audioSeen && app.Settings.ReactiveFeedback && app.Settings.VolumeFeedback && !expanded && !peeking && IsVisible && !userHidden)
         {
             string text=audio.Device!=lastDevice?"Output · "+audio.Device:audio.Muted!=lastMuted || Math.Abs(audio.Volume-lastVolume)>.005?audio.Muted?"Audio muted":$"Volume  {audio.Volume*100:0}%":"";
             if(text!="")ShowFeedback(false,audio.Volume,audio.Muted);

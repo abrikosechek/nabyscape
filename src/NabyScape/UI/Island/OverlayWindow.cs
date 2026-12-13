@@ -293,7 +293,7 @@ public sealed partial class OverlayWindow : Window
         // The taskbar, Start or NabyScape's own windows do not uncover a maximized app behind them.
         var ruleWindow=DiagnosticRun?foreground:VisibilityPolicy.RuleWindow(foreground,lastExternalForeground,Native.ForegroundIsTransientShellOrOwn());
         bool hide=visibilityOverride==IntPtr.Zero && Native.ShouldHideOn(Native.ChooseScreen(app.Settings),ruleWindow,app.Settings.HideFullscreen,app.Settings.HideMaximized);
-        environmentHidden=hide;
+        environmentHidden=hide;environmentFullscreen=hide && app.Settings.HideFullscreen && Native.ShouldHideOn(Native.ChooseScreen(app.Settings),ruleWindow,true,false);
         if(TuckRequested)
         {
             bool engaged=fileDragActive || PointerInside() || PeekInteractionActive || IsMouseCaptureWithin || (expanded && IsKeyboardFocusWithin);
@@ -304,7 +304,8 @@ public sealed partial class OverlayWindow : Window
     }
     private void Update()
     {
-        if(!IsVisible || userHidden || IsTucked)return;
+        if(!IsVisible || userHidden)return;
+        if(IsTucked){WatchTuckedAudio();if(IsTucked)return;}
         var change=app.CurrentUpdate;if(change is RuntimeChange.Productivity or RuntimeChange.Calendar){if(peeking)UpdatePeek();if(change==RuntimeChange.Calendar)SyncAssistantVisibility();return;}var now=DateTimeOffset.Now;if((change&(RuntimeChange.Media|RuntimeChange.Countdown|RuntimeChange.Settings))!=0)CheckSmartActivities();if((change&(RuntimeChange.Media|RuntimeChange.Settings))!=0)UpdateAlbumTint();ConfigurePerformance();UpdateAmbientMotion();UpdateAudioFeedback();bool On(string id)=>app.Settings.Widgets.Any(w=>w.Id==id && w.Enabled);
         SyncAssistantVisibility();UpdateClosedMediaIcon();if((change&(RuntimeChange.Media|RuntimeChange.Settings))!=0)RefreshAssistantVisuals();SetClosedClockText();UpdateRoadmapStatus(now);
         SetClosedSummary(FeedbackVisible?feedbackText:app.Notifications.Current is InternalNotice notice?"● "+notice.Title:On("focus") && app.Session.Focus.Remaining(now)>0?(app.Session.Focus.Phase=="break"?"Break  ":"Focus  ")+app.Session.Focus.Display(now):On("timer") && app.Session.Timer.Remaining(now)>0?"Timer  "+app.Session.Timer.Display(now):ClosedVoiceActivity?ClosedVoiceLabel:ClosedMediaActive?ClosedMediaText:"");

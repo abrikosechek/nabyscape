@@ -19,7 +19,7 @@ public sealed partial class OverlayWindow
     private double tuckDestination,tuckDestinationX;
     internal bool TuckMoving=>tuckMotion.Active;
     private bool tucked,tuckPreview,manualTuck;
-    private bool TuckRequested=>manualTuck || app.Settings.AlwaysTucked || environmentHidden;
+    private bool TuckRequested=>manualTuck || !feedbackUntuck && (app.Settings.AlwaysTucked || environmentHidden);
     internal bool ManualTuck=>manualTuck;
     internal void FlushPreferenceEditors()
     {noteSave.Stop();utilityMutating=true;try{if(!app.Productivity.Save())throw new System.IO.IOException("Pending editor changes could not be saved.");}finally{utilityMutating=false;}}

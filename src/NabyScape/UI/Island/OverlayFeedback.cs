@@ -21,12 +21,13 @@ public sealed partial class OverlayWindow
     }
     private void ShowFeedback(bool brightness,double level,bool muted)
     {
-        if(!app.Settings.ReactiveFeedback || !(brightness?app.Settings.BrightnessFeedback:app.Settings.VolumeFeedback) || expanded || peeking || !IsVisible || TuckRequested || userHidden)return;
+        if(!app.Settings.ReactiveFeedback || !(brightness?app.Settings.BrightnessFeedback:app.Settings.VolumeFeedback) || expanded || peeking || !IsVisible || userHidden || (TuckRequested && !CanUntuckForFeedback))return;
         feedbackBrightness=brightness;
         feedbackText=muted?"Muted":$"{Math.Clamp(level,0,1)*100:0}%";
         feedbackIcon.Text=brightness?"\uE706":muted?"\uE74F":"\uE767";
         feedbackIcon.ToolTip=brightness?"Brightness":"Volume";
         feedbackUntil=DateTimeOffset.UtcNow.AddSeconds(2);
+        if(TuckRequested){feedbackUntuck=true;SetTucked(false);Position();}
         double previous=feedbackLevel.Value;feedbackLevel.BeginAnimation(ProgressBar.ValueProperty,null);feedbackLevel.Value=muted?0:level;
         if(Motion.Enabled)feedbackLevel.BeginAnimation(ProgressBar.ValueProperty,new DoubleAnimation(previous,feedbackLevel.Value,TimeSpan.FromMilliseconds(170)){FillBehavior=FillBehavior.Stop});
         feedbackTick.Start();RefreshFeedback();
@@ -36,7 +37,24 @@ public sealed partial class OverlayWindow
         bool visible=FeedbackVisible;feedbackIcon.Visibility=feedbackLevel.Visibility=visible?Visibility.Visible:Visibility.Collapsed;UpdateClosedMediaIcon();
         // At the minimum notch width, optional widgets would squeeze out the percentage.
         summary.MinWidth=visible?40:0;RefreshCompactOptionalVisibility();
-        if(!visible){feedbackUntil=default;feedbackTick.Stop();}
+        if(!visible){feedbackUntil=default;feedbackTick.Stop();EndFeedbackUntuck();}
+    }
+    // A volume or brightness change slides a tucked island out for as long as the indicator lasts.
+    // A manual tuck and fullscreen apps keep it hidden.
+    private bool feedbackUntuck,environmentFullscreen;
+    private bool CanUntuckForFeedback=>!manualTuck && !environmentFullscreen;
+    private void EndFeedbackUntuck()
+    {
+        if(!feedbackUntuck)return;feedbackUntuck=false;
+        if(!PointerInside()){ApplyEnvironmentTuck();Position();}
+    }
+    // Update skips a tucked island, so volume changes are watched here.
+    private void WatchTuckedAudio()
+    {
+        var audio=app.Audio;if(!audio.Available)return;
+        bool changed=audioSeen && (audio.Device!=lastDevice || audio.Muted!=lastMuted || Math.Abs(audio.Volume-lastVolume)>.005);
+        audioSeen=true;lastVolume=audio.Volume;lastMuted=audio.Muted;lastDevice=audio.Device;
+        if(changed)ShowFeedback(false,audio.Volume,audio.Muted);
     }
     private void RefreshCompactOptionalVisibility()
     {
