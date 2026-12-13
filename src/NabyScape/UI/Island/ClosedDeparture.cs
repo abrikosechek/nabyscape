@@ -21,7 +21,7 @@ public sealed partial class OverlayWindow
     private bool DepartClosedContent()
     {
         if(expanded || peeking || !Motion.Enabled || !IsVisible || userHidden || IsTucked || PaintedHeight>app.Settings.Height+6 || compact.Opacity<.5 || compact.ActualWidth<1 || compact.Content is not Grid header)return false;
-        ClearDeparted();foreach(var child in header.Children.OfType<FrameworkElement>().Append(assistantCharacterHost))child.RenderTransform=null;
+        ClearDeparted();header.RenderTransform=null;foreach(var child in header.Children.OfType<FrameworkElement>().Append(assistantCharacterHost))child.RenderTransform=null;
         if(departing.Parent==null){Panel.SetZIndex(departing,5);visuals.Children.Add(departing);}
         departing.Width=compact.ActualWidth;departing.Height=compact.ActualHeight;
         double half=compact.ActualWidth/2,rise=ClosedRise,ms=TravelMs;
@@ -31,14 +31,9 @@ public sealed partial class OverlayWindow
         int revision=departure;
         foreach(var element in elements)
         {
-            double width=element.ActualWidth,height=element.ActualHeight;
-            if(element.Visibility!=Visibility.Visible || element.Opacity<=0 || width<1 || height<1)continue;
-            var origin=element.TransformToVisual(compact).Transform(new Point());
-            var brush=new VisualBrush(element){Stretch=Stretch.Fill,ViewboxUnits=BrushMappingMode.Absolute,Viewbox=new Rect((Point)VisualTreeHelper.GetOffset(element),new Size(width,height))};
-            var drawing=new DrawingVisual();using(var context=drawing.RenderOpen())context.DrawRectangle(brush,null,new Rect(0,0,width,height));
-            var bitmap=new RenderTargetBitmap((int)Math.Ceiling(width*dpi),(int)Math.Ceiling(height*dpi),96*dpi,96*dpi,PixelFormats.Pbgra32);bitmap.Render(drawing);bitmap.Freeze();
-            var move=new TranslateTransform();var ghost=new Image{Source=bitmap,Width=width,Height=height,RenderTransform=move};
-            Canvas.SetLeft(ghost,origin.X);Canvas.SetTop(ghost,origin.Y);departing.Children.Add(ghost);
+            if(Ghost(element,dpi) is not Image ghost)continue;
+            double width=ghost.Width;var origin=new Point(Canvas.GetLeft(ghost),Canvas.GetTop(ghost));
+            var move=new TranslateTransform();ghost.RenderTransform=move;departing.Children.Add(ghost);
             // The farther from the middle, the farther it drifts sideways.
             double drift=Drift(origin.X+width/2-half,half);
             var travel=new CubicEase{EasingMode=EasingMode.EaseOut};var time=TimeSpan.FromMilliseconds(ms);
@@ -52,6 +47,43 @@ public sealed partial class OverlayWindow
         if(departing.Children.Count==0)return false;
         compact.BeginAnimation(OpacityProperty,null);compact.Opacity=0;return true;
     }
+    // A still copy of one closed-view element, placed where it is drawn now. Null when it is not on screen.
+    private Image? Ghost(FrameworkElement element,double dpi)
+    {
+        double width=element.ActualWidth,height=element.ActualHeight;
+        if(element.Visibility!=Visibility.Visible || element.Opacity<=0 || width<1 || height<1)return null;
+        var origin=element.TransformToVisual(compact).Transform(new Point());
+        var brush=new VisualBrush(element){Stretch=Stretch.Fill,ViewboxUnits=BrushMappingMode.Absolute,Viewbox=new Rect((Point)VisualTreeHelper.GetOffset(element),new Size(width,height))};
+        var drawing=new DrawingVisual();using(var context=drawing.RenderOpen())context.DrawRectangle(brush,null,new Rect(0,0,width,height));
+        var bitmap=new RenderTargetBitmap((int)Math.Ceiling(width*dpi),(int)Math.Ceiling(height*dpi),96*dpi,96*dpi,PixelFormats.Pbgra32);bitmap.Render(drawing);bitmap.Freeze();
+        var ghost=new Image{Source=bitmap,Width=width,Height=height};
+        Canvas.SetLeft(ghost,origin.X);Canvas.SetTop(ghost,origin.Y);return ghost;
+    }
+    // Changes what the closed island shows without a jump: the old content lifts and fades, the new one rises into place.
+    private void SwapClosedContent(Action apply)
+    {
+        if(expanded || peeking || !Motion.Enabled || !IsVisible || userHidden || IsTucked || compact.Opacity<.5 || compact.ActualWidth<1 || compact.Content is not Grid header){apply();return;}
+        ClearDeparted();
+        if(departing.Parent==null){Panel.SetZIndex(departing,5);visuals.Children.Add(departing);}
+        departing.Width=compact.ActualWidth;departing.Height=compact.ActualHeight;
+        double dpi=VisualTreeHelper.GetDpi(this).DpiScaleX;int revision=departure;
+        var elements=header.Children.OfType<FrameworkElement>().ToList();elements.Add(assistantCharacterHost);
+        foreach(var element in elements)
+        {
+            element.RenderTransform=null;
+            if(Ghost(element,dpi) is not Image ghost)continue;
+            var move=new TranslateTransform();ghost.RenderTransform=move;departing.Children.Add(ghost);
+            move.BeginAnimation(TranslateTransform.YProperty,new DoubleAnimation(0,-SwapDistance,TimeSpan.FromMilliseconds(SwapOut)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut}});
+            var fade=new DoubleAnimation(ghost.Opacity,0,TimeSpan.FromMilliseconds(SwapOut)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut}};
+            fade.Completed+=(_,_)=>{if(revision==departure)departing.Children.Remove(ghost);};
+            ghost.BeginAnimation(OpacityProperty,fade);
+        }
+        apply();
+        var rise=new TranslateTransform();header.RenderTransform=rise;
+        rise.BeginAnimation(TranslateTransform.YProperty,new DoubleAnimation(SwapDistance,0,TimeSpan.FromMilliseconds(SwapIn)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop});
+        Motion.Appear(compact,SwapHold,SwapIn);Motion.Appear(assistantCharacterHost,SwapHold,SwapIn);
+    }
+    private const double SwapDistance=7,SwapOut=170,SwapHold=60,SwapIn=260;
     private double ClosedRise=>app.Settings.Height+6;
     private double TravelMs=>Math.Clamp(app.Settings.AnimationMs*.75,240,420);
     // The farther from the middle, the farther it drifts sideways.
