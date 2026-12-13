@@ -402,6 +402,7 @@ internal static partial class LocalizationCatalog
         ["Live activity · audio, progress & focus breathing"] = "Aktivitas langsung · audio, progres & gerakan fokus",
         ["Preview new tracks & sessions ending soon"] = "Pratinjau lagu baru & sesi yang segera berakhir",
         ["Automatic browser media previews"] = "Pratinjau media browser otomatis",
+        ["Open the app that is playing"] = "Buka aplikasi yang sedang memutar",
         ["Volume step"] = "Langkah volume",
         ["Enable open / close hotkey"] = "Aktifkan pintasan buka / tutup",
         ["Focus duration"] = "Durasi fokus",

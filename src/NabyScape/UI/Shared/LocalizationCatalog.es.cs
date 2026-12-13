@@ -402,6 +402,7 @@ internal static partial class LocalizationCatalog
         ["Live activity · audio, progress & focus breathing"] = "Actividad en vivo · audio, progreso y concentración",
         ["Preview new tracks & sessions ending soon"] = "Vista previa de pistas nuevas y sesiones que terminan",
         ["Automatic browser media previews"] = "Vistas previas automáticas del navegador",
+        ["Open the app that is playing"] = "Abrir la aplicación que está reproduciendo",
         ["Volume step"] = "Paso de volumen",
         ["Enable open / close hotkey"] = "Activar atajo para abrir y cerrar",
         ["Focus duration"] = "Duración de concentración",

@@ -402,6 +402,7 @@ internal static partial class LocalizationCatalog
         ["Live activity · audio, progress & focus breathing"] = "실시간 활동 · 오디오, 진행 상황 및 집중 호흡 효과",
         ["Preview new tracks & sessions ending soon"] = "새 곡 및 곧 끝나는 세션 미리 보기",
         ["Automatic browser media previews"] = "브라우저 미디어 자동 미리 보기",
+        ["Open the app that is playing"] = "재생 중인 앱 열기",
         ["Volume step"] = "음량 조절 간격",
         ["Enable open / close hotkey"] = "열기/닫기 단축키 사용",
         ["Focus duration"] = "집중 시간",

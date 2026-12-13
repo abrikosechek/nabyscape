@@ -98,7 +98,7 @@ public sealed partial class OverlayWindow
         peekArt.RenderTransform=peekArtSlide;
         peekCoverContent.Children.Add(WrapArtwork(peekArt));peekFallback=Icons.Create("activity",28);peekCoverContent.Children.Add(peekFallback);
         var cover=new Border{CornerRadius=new(16),Child=peekCoverContent,Background=UI.Brush("#16FFFFFF"),Width=72,Height=72,Margin=new(0,0,16,0)};
-        cover.Clip=new RectangleGeometry(new Rect(0,0,72,72),16,16);peekMedia.Children.Add(cover);
+        cover.Clip=new RectangleGeometry(new Rect(0,0,72,72),16,16);LinkCoverToSource(cover);peekMedia.Children.Add(cover);
         peekTitle.FontSize=18;peekSubtitle.FontSize=13;peekSubtitle.Margin=new(0,6,0,0);
         peekTitle.TextWrapping=TextWrapping.NoWrap;peekTitle.TextTrimming=TextTrimming.CharacterEllipsis;peekTitle.FontWeight=FontWeights.SemiBold;
         peekSubtitle.TextWrapping=TextWrapping.NoWrap;peekSubtitle.TextTrimming=TextTrimming.CharacterEllipsis;
@@ -251,7 +251,7 @@ public sealed partial class OverlayWindow
             if(WidgetOn("media"))
             {
                 var info=new StackPanel{VerticalAlignment=VerticalAlignment.Center};title.TextWrapping=TextWrapping.NoWrap;title.TextTrimming=TextTrimming.CharacterEllipsis;artist.TextWrapping=TextWrapping.NoWrap;artist.TextTrimming=TextTrimming.CharacterEllipsis;artist.Margin=new(0,4,0,0);info.Children.Add(WrapTitle(title));info.Children.Add(WrapTitle(artist));
-                var cover=new Border{Child=WrapArtwork(artwork),Width=88,Height=88,Margin=new(0,0,20,0),Clip=new RectangleGeometry(new Rect(0,0,88,88),15,15)};
+                var cover=new Border{Child=WrapArtwork(artwork),Width=88,Height=88,Margin=new(0,0,20,0),Background=Brushes.Transparent,Clip=new RectangleGeometry(new Rect(0,0,88,88),15,15)};LinkCoverToSource(cover);
                 var row=new Grid{Margin=new(0,0,0,6)};row.ColumnDefinitions.Add(new(){Width=GridLength.Auto});row.ColumnDefinitions.Add(new());row.Children.Add(cover);
                 previous=Icons.Button("previous","Previous track",()=>_=app.Media.Command("previous"),false,38);play=Icons.Button("play","Play or pause",()=>_=app.Media.Command("toggle"),true,46);playIcon="";next=Icons.Button("next","Next track",()=>_=app.Media.Command("next"),false,38);previous.Background=next.Background=Brushes.Transparent;
                 previous.Margin=new(0,0,8,0);play.Margin=new(0);next.Margin=new(8,0,0,0);
