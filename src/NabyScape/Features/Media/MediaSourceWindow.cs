@@ -4,12 +4,14 @@ using System.Diagnostics;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Input;
 
 namespace NabyScape;
 
-// Brings the app that is playing to the front: its open window when there is one, otherwise it is started.
+// Brings the app that is playing to the front: its open window (and browser tab) when there is one, otherwise it is started.
 internal static class MediaSourceWindow
 {
     private delegate bool EnumWindowsProc(IntPtr window,IntPtr parameter);
@@ -22,12 +24,75 @@ internal static class MediaSourceWindow
     [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr window);
     [DllImport("kernel32.dll",CharSet=CharSet.Unicode)] private static extern int GetApplicationUserModelId(IntPtr process,ref int length,StringBuilder? id);
 
-    internal static bool Show(string appId,string appName,string track)
+    // Windows tags many windows with the same id the media session reports; Firefox-based browsers need this.
+    [StructLayout(LayoutKind.Sequential)] private struct PropertyKey{public Guid Format;public uint Id;}
+    [StructLayout(LayoutKind.Sequential)] private struct PropertyValue{public ushort Type,Reserved1,Reserved2,Reserved3;public IntPtr Pointer,Extra;}
+    [ComImport,Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IPropertyStore
     {
-        var window=Find(appId,appName,track);
-        if(window==IntPtr.Zero)return ExternalAppLauncher.Open(appId);
+        [PreserveSig] int GetCount(out uint count);
+        [PreserveSig] int GetAt(uint index,out PropertyKey key);
+        [PreserveSig] int GetValue(ref PropertyKey key,out PropertyValue value);
+    }
+    [DllImport("shell32.dll")] private static extern int SHGetPropertyStoreForWindow(IntPtr window,ref Guid id,[MarshalAs(UnmanagedType.Interface)] out IPropertyStore store);
+    [DllImport("ole32.dll")] private static extern int PropVariantClear(ref PropertyValue value);
+
+    internal static async Task<bool> Show(string appId,string appName,string track)
+    {
+        var windows=Find(appId,appName);
+        if(windows.Count==0)return ExternalAppLauncher.Open(appId);
+        bool named=track.Length>=4;
+        var window=named?windows.FirstOrDefault(w=>Title(w).Contains(track,StringComparison.OrdinalIgnoreCase)):IntPtr.Zero;
+        AutomationElement? tab=null;
+        // The track is not the front tab anywhere: look for it among the tabs, off the UI thread.
+        if(window==IntPtr.Zero && named)(window,tab)=await Task.Run(()=>FindTab(windows,track));
+        if(window==IntPtr.Zero)window=windows[0];
         if(Native.IsIconic(window))ShowWindow(window,9);
-        return SetForegroundWindow(window);
+        bool shown=SetForegroundWindow(window);
+        if(tab!=null)try{((SelectionItemPattern)tab.GetCurrentPattern(SelectionItemPattern.Pattern)).Select();}catch(Exception){}
+        return shown;
+    }
+
+    private static string Title(IntPtr window){var title=new StringBuilder(512);GetWindowText(window,title,title.Capacity);return title.ToString();}
+
+    private static string WindowAppId(IntPtr window)
+    {
+        try
+        {
+            var type=typeof(IPropertyStore).GUID;
+            if(SHGetPropertyStoreForWindow(window,ref type,out var store)!=0)return "";
+            var key=new PropertyKey{Format=new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"),Id=5};
+            try
+            {
+                if(store.GetValue(ref key,out var value)!=0)return "";
+                try{return value.Type==31?Marshal.PtrToStringUni(value.Pointer)??"":"";}
+                finally{PropVariantClear(ref value);}
+            }
+            finally{Marshal.ReleaseComObject(store);}
+        }
+        catch(Exception){return "";}
+    }
+
+    // Walks the browser chrome only: page documents are skipped, and the search is bounded in size and time.
+    internal static (IntPtr,AutomationElement?) FindTab(List<IntPtr> windows,string track)
+    {
+        var clock=Stopwatch.StartNew();var walker=TreeWalker.ControlViewWalker;
+        foreach(var window in windows)
+        {
+            try
+            {
+                var queue=new Queue<AutomationElement>();queue.Enqueue(AutomationElement.FromHandle(window));
+                for(int seen=0;queue.Count>0 && seen<3000 && clock.ElapsedMilliseconds<1500;seen++)
+                {
+                    var element=queue.Dequeue();var type=element.Current.ControlType;
+                    if(type==ControlType.TabItem){if(element.Current.Name.Contains(track,StringComparison.OrdinalIgnoreCase))return (window,element);continue;}
+                    if(type==ControlType.Document)continue;
+                    for(var child=walker.GetFirstChild(element);child!=null;child=walker.GetNextSibling(child))queue.Enqueue(child);
+                }
+            }
+            catch(Exception){}
+        }
+        return (IntPtr.Zero,null);
     }
 
     // Process names the media session id or its display name point at: "Chrome", "MSEdge", "Spotify.exe", "Mozilla Firefox".
@@ -41,23 +106,21 @@ internal static class MediaSourceWindow
         return names;
     }
 
-    // The window whose title carries the track wins: a browser shows the active tab there.
-    private static IntPtr Find(string appId,string appName,string track)
+    // Every visible top-level window of the player, front to back.
+    internal static List<IntPtr> Find(string appId,string appName)
     {
-        var names=ProcessNames(appId,appName);var owned=new Dictionary<uint,bool>();
-        IntPtr best=IntPtr.Zero;int score=0;
+        var names=ProcessNames(appId,appName);var owned=new Dictionary<uint,bool>();var found=new List<IntPtr>();
         EnumWindows((window,_)=>
         {
-            if(!IsWindowVisible(window) || GetWindow(window,4)!=IntPtr.Zero)return true;
-            var title=new StringBuilder(512);if(GetWindowText(window,title,title.Capacity)==0)return true;
+            if(!IsWindowVisible(window) || GetWindow(window,4)!=IntPtr.Zero || Title(window).Length==0)return true;
             GetWindowThreadProcessId(window,out uint process);if(process==Environment.ProcessId)return true;
-            if(!owned.TryGetValue(process,out bool match))owned[process]=match=Belongs(process,appId,names);
-            if(!match)return true;
-            int value=track.Length>=4 && title.ToString().Contains(track,StringComparison.OrdinalIgnoreCase)?2:1;
-            if(value>score){best=window;score=value;}
-            return score<2;
+            var id=WindowAppId(window);
+            bool match=id.Equals(appId,StringComparison.OrdinalIgnoreCase) || id.StartsWith(appId+";",StringComparison.OrdinalIgnoreCase);
+            if(!match && !owned.TryGetValue(process,out match))owned[process]=match=Belongs(process,appId,names);
+            if(match)found.Add(window);
+            return true;
         },IntPtr.Zero);
-        return best;
+        return found;
     }
 
     private static bool Belongs(uint id,string appId,HashSet<string> names)
@@ -84,11 +147,12 @@ public sealed partial class OverlayWindow
         cover.MouseLeftButtonDown+=(_,_)=>pressed=true;cover.MouseLeave+=(_,_)=>pressed=false;
         cover.MouseLeftButtonUp+=(_,e)=>{if(!pressed)return;pressed=false;e.Handled=true;OpenMediaSource();};
     }
-    private void OpenMediaSource()
+    private async void OpenMediaSource()
     {
         var session=app.Media.Selected;if(session==null || DiagnosticRun)return;
         string id=session.SourceAppUserModelId,name=MediaService.SessionName(session),track=app.Media.Title;
         Collapse();
-        if(!MediaSourceWindow.Show(id,name,track))app.Notify("Could not open the player",name);
+        try{if(!await MediaSourceWindow.Show(id,name,track))app.Notify("Could not open the player",name);}
+        catch(Exception ex){app.Store.Log(ex);}
     }
 }
