@@ -46,7 +46,7 @@ public sealed partial class OverlayWindow
         if(tucked || FloatGap<=0)return false;var bounds=surface.Contour.Bounds;
         return !bounds.IsEmpty && point.Y>=0 && point.Y<=tuckSlide.Y+bounds.Top+1 && point.X>=tuckSlide.X+bounds.Left && point.X<=tuckSlide.X+bounds.Right;
     }
-    private bool TuckRequested=>manualTuck || !feedbackUntuck && (app.Settings.AlwaysTucked || environmentHidden);
+    private bool TuckRequested=>manualTuck || !feedbackUntuck && (app.Settings.AlwaysTucked || environmentHidden || swipedAway);
     internal bool ManualTuck=>manualTuck;
     internal void FlushPreferenceEditors()
     {noteSave.Stop();utilityMutating=true;try{if(!app.Productivity.Save())throw new System.IO.IOException("Pending editor changes could not be saved.");}finally{utilityMutating=false;}}
@@ -105,7 +105,8 @@ public sealed partial class OverlayWindow
     }
     internal void RevealTuckedPreview()
     {
-        if(!AutoTuckPolicy.CanHover(userHidden,TuckRequested,tucked))return;
+        if(swipeGuard || !AutoTuckPolicy.CanHover(userHidden,TuckRequested,tucked))return;
+        EndSwipedAway();
         SetTucked(false);Position();tuckPreview=true;
         try{PreviewActivity();}finally{tuckPreview=false;}
     }

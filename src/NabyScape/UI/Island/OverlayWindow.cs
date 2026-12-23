@@ -298,6 +298,7 @@ public sealed partial class OverlayWindow : Window
         var ruleWindow=DiagnosticRun?foreground:VisibilityPolicy.RuleWindow(foreground,lastExternalForeground,Native.ForegroundIsTransientShellOrOwn());
         bool hide=visibilityOverride==IntPtr.Zero && Native.ShouldHideOn(Native.ChooseScreen(app.Settings),ruleWindow,app.Settings.HideFullscreen,app.Settings.HideMaximized);
         environmentHidden=hide;environmentFullscreen=hide && app.Settings.HideFullscreen && Native.ShouldHideOn(Native.ChooseScreen(app.Settings),ruleWindow,true,false);
+        if(swipedAway && lastExternalForeground!=swipeWindow && !(ruleWindow!=IntPtr.Zero && Native.ShouldHideOn(Native.ChooseScreen(app.Settings),ruleWindow,true,false)))EndSwipedAway();
         if(TuckRequested)
         {
             bool engaged=fileDragActive || PointerInside() || PeekInteractionActive || IsMouseCaptureWithin || (expanded && IsKeyboardFocusWithin);

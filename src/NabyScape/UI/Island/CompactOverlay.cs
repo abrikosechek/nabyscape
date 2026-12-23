@@ -66,6 +66,7 @@ public sealed partial class OverlayWindow
     }
     private void InitializeCompactInteraction()
     {
+        InitializeSwipeHide();
         ContentRendered+=(_,_)=>Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,new Action(()=>
         {
             // Prepare only the lightweight preview shell after startup has painted.
