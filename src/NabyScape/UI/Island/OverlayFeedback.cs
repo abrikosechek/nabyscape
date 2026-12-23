@@ -13,7 +13,10 @@ public sealed partial class OverlayWindow
     private readonly TextBlock feedbackIcon=new(){FontFamily=new FontFamily("Segoe MDL2 Assets"),FontSize=15,Foreground=Brushes.White,Width=27,VerticalAlignment=VerticalAlignment.Center,Visibility=Visibility.Collapsed};
     private readonly ProgressBar feedbackLevel=new(){Height=4,Minimum=0,Maximum=1,Margin=new(4,0,12,0),VerticalAlignment=VerticalAlignment.Center,Visibility=Visibility.Collapsed,IsHitTestVisible=false};
     private readonly DispatcherTimer feedbackTick=new(){Interval=TimeSpan.FromMilliseconds(80)};
-    private void InitializeFeedback(){app.Brightness.Changed+=BrightnessChanged;feedbackTick.Tick+=(_,_)=>{if(!FeedbackVisible)feedbackTick.Stop();Update();};}
+    private NativeVolumePopup? nativeVolumePopup;
+    // Windows keeps its own popup whenever the island could not show the level instead.
+    private bool ReplacesNativeVolumePopup=>app.Settings.HideWindowsVolumePopup && app.Settings.ReactiveFeedback && app.Settings.VolumeFeedback && app.Audio.Available && IsVisible && !userHidden && !(TuckRequested && !CanUntuckForFeedback);
+    private void InitializeFeedback(){if(!DiagnosticRun)nativeVolumePopup=new(()=>ReplacesNativeVolumePopup);app.Brightness.Changed+=BrightnessChanged;feedbackTick.Tick+=(_,_)=>{if(!FeedbackVisible)feedbackTick.Stop();Update();};}
     private void BrightnessChanged(int percent)
     {
         if(Dispatcher.HasShutdownStarted)return;
@@ -76,7 +79,7 @@ public sealed partial class OverlayWindow
         RefreshIdleDock();
     }
     private void ClearFeedback(){HideLevelStrip();feedbackUntil=default;feedbackTick.Stop();RefreshFeedback();}
-    private void StopFeedback(){feedbackTick.Stop();app.Brightness.Changed-=BrightnessChanged;}
+    private void StopFeedback(){nativeVolumePopup?.Dispose();feedbackTick.Stop();app.Brightness.Changed-=BrightnessChanged;}
     internal void DiagnosticFeedFeedback(bool brightness,int percent,bool muted=false)
     {
         if(!DiagnosticRun)throw new InvalidOperationException("Feedback injection is only available in diagnostics.");

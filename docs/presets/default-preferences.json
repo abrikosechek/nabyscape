@@ -234,6 +234,7 @@
   "WaveformIdleMotion": true,
   "VolumeFeedback": true,
   "BrightnessFeedback": true,
+  "HideWindowsVolumePopup": false,
   "AutoCheckUpdates": true,
   "AutoStart": true,
   "FocusMinutes": 25,
