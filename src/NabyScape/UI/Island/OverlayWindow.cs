@@ -61,9 +61,9 @@ public sealed partial class OverlayWindow : Window
         Motion.Button(compact);
         compact.Click+=(_,_)=> {if(app.Notifications.Current!=null && !expanded){OpenNotice();return;}if(expanded || peeking)Collapse();else{LeaveAssistantPanel();OpenPinnedPeek(activate:false,pin:false);}};
         scroll=UI.Scroll(body);scroll.VerticalScrollBarVisibility=ScrollBarVisibility.Hidden;scroll.HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled;scroll.VerticalAlignment=VerticalAlignment.Top;scroll.HorizontalAlignment=HorizontalAlignment.Center;scroll.Visibility=Visibility.Collapsed;scroll.Opacity=0;scroll.RenderTransform=bodySlide;
-        root.RenderTransform=tuckSlide;root.MouseLeftButtonDown+=(_,e)=>{if(TuckRequested && !expanded && e.OriginalSource==surface){Reveal();e.Handled=true;}};root.Children.Add(surface);root.Children.Add(visuals);visuals.Children.Add(compact);visuals.Children.Add(scroll);dockHost.Children.Add(root);dockHost.Clip=dockBoundary;Content=dockHost;
+        root.RenderTransform=tuckSlide;root.Children.Add(gapCatcher);root.MouseLeftButtonDown+=(_,e)=>{if(TuckRequested && !expanded && e.OriginalSource==surface){Reveal();e.Handled=true;}};root.Children.Add(surface);root.Children.Add(visuals);visuals.Children.Add(compact);visuals.Children.Add(scroll);dockHost.Children.Add(root);dockHost.Clip=dockBoundary;Content=dockHost;
         InitializeAssistantIsland(header);Grid.SetColumnSpan(idleDate,header.ColumnDefinitions.Count);header.Children.Add(idleDate);idleDockReady=true;InitializeDockEditing();
-        surface.ContourChanged+=()=>{visuals.Clip=surface.Contour;PositionCore(true);};
+        surface.ContourChanged+=()=>{visuals.Clip=surface.Contour;UpdateFloatGap();PositionCore(true);};
         foreach(var number in new[]{clock,compactClock,idleDate,cpu,ram})Typography.SetNumeralAlignment(number,FontNumeralAlignment.Tabular);
         title.FontWeight=FontWeights.SemiBold;clock.FontWeight=compactClock.FontWeight=FontWeights.Bold;
         Typography.SetNumeralAlignment(compactClock,FontNumeralAlignment.Tabular);
@@ -232,8 +232,9 @@ public sealed partial class OverlayWindow : Window
         CloseMixer();
         RefreshAssistantCharacter();
         QueueNoticeBanner();
-        if(TuckRequested){ApplyEnvironmentTuck();return;}
+        // The closed content flies home the same way whether the island then stays or leaves the screen.
         ReturnClosedContent();
+        if(TuckRequested){ApplyEnvironmentTuck();return;}
         motion.OnComplete(()=> {if(expanded || peeking)return;peekPanel.Visibility=Visibility.Collapsed;assistantPeek.Visibility=Visibility.Collapsed;scroll.Visibility=Visibility.Collapsed;SyncAssistantVisibility();});
     }
     public void ToggleVisibility()=>SetVisibility(userHidden || !IsVisible);
@@ -274,7 +275,10 @@ public sealed partial class OverlayWindow : Window
     private void Position()=>PositionCore(false);
     private void PositionCore(bool contourOnly)
     {
-        if(hwnd==IntPtr.Zero || positioning)return;UpdateDockBoundary();positioning=true;
+        if(hwnd==IntPtr.Zero || positioning)return;
+        // Placement follows a changed offset or dock side, so the resting position has to follow too.
+        if(!contourOnly){UpdateFloatGap();if(!tucked && Math.Abs(tuckDestination-FloatGap)>.001)SetTucked(false);}
+        UpdateDockBoundary();positioning=true;
         try{var s=app.Settings;
             // Contour animation changes only painted geometry. Monitor/DPI discovery
             // belongs to placement, display, settings and follow events, not each frame.
@@ -294,6 +298,7 @@ public sealed partial class OverlayWindow : Window
         var ruleWindow=DiagnosticRun?foreground:VisibilityPolicy.RuleWindow(foreground,lastExternalForeground,Native.ForegroundIsTransientShellOrOwn());
         bool hide=visibilityOverride==IntPtr.Zero && Native.ShouldHideOn(Native.ChooseScreen(app.Settings),ruleWindow,app.Settings.HideFullscreen,app.Settings.HideMaximized);
         environmentHidden=hide;environmentFullscreen=hide && app.Settings.HideFullscreen && Native.ShouldHideOn(Native.ChooseScreen(app.Settings),ruleWindow,true,false);
+        if(swipedAway && lastExternalForeground!=swipeWindow && !(ruleWindow!=IntPtr.Zero && Native.ShouldHideOn(Native.ChooseScreen(app.Settings),ruleWindow,true,false)))EndSwipedAway();
         if(TuckRequested)
         {
             bool engaged=fileDragActive || PointerInside() || PeekInteractionActive || IsMouseCaptureWithin || (expanded && IsKeyboardFocusWithin);
