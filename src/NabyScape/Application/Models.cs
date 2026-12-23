@@ -116,6 +116,7 @@ public sealed partial class Settings
     public bool WaveformIdleMotion { get; set; }=true;
     public bool VolumeFeedback { get; set; }=true;
     public bool BrightnessFeedback { get; set; }=true;
+    public bool HideWindowsVolumePopup { get; set; }
     public List<string> RecentColors { get; set; }=new();
     public bool AutoCheckUpdates { get; set; }=true;
     public bool AutoStart { get; set; }

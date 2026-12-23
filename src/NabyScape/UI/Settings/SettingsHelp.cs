@@ -33,6 +33,7 @@ public sealed partial class SettingsWindow
         ["Gentle waveform motion during quiet playback"]="Adds subtle decorative motion when the selected media app reports silence.",
         ["Closed-island volume indicator"]="Shows an icon and level briefly after the Windows volume changes.",
         ["Closed-island brightness indicator"]="Shows brightness changes only on displays supported by Windows.",
+        ["Hide the Windows volume popup"]="Only NabyScape shows the level. The Windows popup returns while the island is hidden or volume feedback is off.",
         ["Preview new tracks & sessions ending soon"]="Briefly reveals new songs and upcoming timer or focus endings.",
         ["Save text & image history locally"]="Captures new clipboard items on this PC. Turning it off clears saved history.",
         ["Network transfer rates"]="Shows current upload and download speeds in the Network tab.",
