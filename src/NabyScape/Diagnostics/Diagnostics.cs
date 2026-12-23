@@ -129,7 +129,6 @@ internal static class Diagnostics
             if(Environment.GetCommandLineArgs().Contains("--lyrics-power-ui-only")){await LyricsPowerDiagnostics.Run(app,overlay,Check);return;}
             if(Environment.GetCommandLineArgs().Contains("--closed-lyrics-fallback-only")){await ClosedLyricsFallbackDiagnostics.Run(app,overlay,Check);return;}
             if(Environment.GetCommandLineArgs().Contains("--removed-activities-only")){await RemovedActivitiesDiagnostics.Run(app,overlay,Check);return;}
-            if(Environment.GetCommandLineArgs().Contains("--assistant-transform-only")){await AssistantTransformDiagnostics.Run(app,overlay,directory,Check);return;}
             if(Environment.GetCommandLineArgs().Contains("--hover-responsiveness-only")){await HoverResponsivenessDiagnostics.Run(app,overlay,directory,Check);return;}
             if(Environment.GetCommandLineArgs().Contains("--recent-ux-only")){await RecentUxDiagnostics.Run(app,overlay,directory,Check);return;}
             if(Environment.GetCommandLineArgs().Contains("--peek-gallery-only")){await PeekGalleryDiagnostics.Run(app,overlay,directory,Check);return;}
@@ -137,17 +136,13 @@ internal static class Diagnostics
 
             if(Environment.GetCommandLineArgs().Contains("--quiet-ambient-only")){await QuietAmbientDiagnostics.Run(app,overlay,directory,Check);return;}
 
-            if(Environment.GetCommandLineArgs().Contains("--ux-completion-only")){await UxCompletionDiagnostics.Run(app,overlay,directory,Check);return;}
 
-            if(Environment.GetCommandLineArgs().Contains("--speech-storage-only")){await SpeechStorageDiagnostics.Run(app,overlay,directory,Check);return;}
 
-            if(Environment.GetCommandLineArgs().Contains("--voice-layout-only")){await VoiceLayoutDiagnostics.Run(app,overlay,directory,Check);return;}
 
             if(Environment.GetCommandLineArgs().Contains("--stability-only")){await StabilityDiagnostics.Run(app,overlay,directory,Check);return;}
 
             if(Environment.GetCommandLineArgs().Contains("--production-ui-only")){await ProductionUiDiagnostics.Run(app,overlay,directory,Check);return;}
 
-            if(Environment.GetCommandLineArgs().Contains("--assistant-presentation-only")){await AssistantPresentationDiagnostics.Run(app,overlay,directory,Check);return;}
 
             if(Environment.GetCommandLineArgs().Contains("--media-footer-only")){await MediaFooterDiagnostics.Run(app,overlay,directory,Check);return;}
 
@@ -172,9 +167,7 @@ internal static class Diagnostics
 
             if(Environment.GetCommandLineArgs().Contains("--media-ux-only")){await MediaExperienceDiagnostics.Run(app,overlay,directory,Check);return;}
 
-            if(Environment.GetCommandLineArgs().Contains("--assistant-character-only")){await AssistantCharacterDiagnostics.Run(app,overlay,directory,Check);return;}
 
-            if(Environment.GetCommandLineArgs().Contains("--assistant-island-only")){await AssistantIslandDiagnostics.Run(app,overlay,directory,Check);return;}
 
             if(Environment.GetCommandLineArgs().Contains("--interaction-classic-mixer-only")){await InteractionHotfixDiagnostics.RunClassicMixer(app,overlay,Check);return;}
 
@@ -290,7 +283,6 @@ internal static class Diagnostics
 
             // The assistant isolation flag must not shadow a targeted suite.
 
-            if(Environment.GetCommandLineArgs().Contains("--assistant-only")){await AssistantDiagnostics.Run(app,overlay,directory,Check);return;}
 
             await Task.Delay(2500);
 

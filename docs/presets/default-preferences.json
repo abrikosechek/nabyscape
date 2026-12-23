@@ -153,12 +153,8 @@
     {
       "Id": "links",
       "Enabled": true
-    },
-    {
-      "Id": "voice",
-      "Enabled": true
     }
-  ],
+    ],
   "ClipboardHistory": true,
   "Tools": [
     {
@@ -235,6 +231,7 @@
   "VolumeFeedback": true,
   "BrightnessFeedback": true,
   "HideWindowsVolumePopup": false,
+  "IslandMascot": true,
   "AutoCheckUpdates": true,
   "AutoStart": true,
   "FocusMinutes": 25,
@@ -311,12 +308,8 @@
     {
       "Id": "links",
       "Enabled": true
-    },
-    {
-      "Id": "voice",
-      "Enabled": false
     }
-  ],
+    ],
   "CoverAmbient": true,
   "AmbientStrength": 0.2,
   "AmbientSpread": 1.52,
@@ -340,8 +333,7 @@
     "calendar",
     "awake",
     "links",
-    "closed",
-    "ai"
+    "closed"
   ],
   "AmbientColorSource": "Album cover",
   "AmbientCustomColor": "#7AA8DC",

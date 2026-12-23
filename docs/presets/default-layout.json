@@ -55,8 +55,7 @@
       "calendar",
       "awake",
       "links",
-      "closed",
-      "ai"
+      "closed"
     ],
     "AmbientColorSource": "Album cover",
     "AmbientCustomColor": "#7AA8DC",
@@ -148,12 +147,8 @@
       {
         "Id": "links",
         "Enabled": true
-      },
-      {
-        "Id": "voice",
-        "Enabled": true
       }
-    ],
+      ],
     "Widgets": [
       {
         "Id": "media",
@@ -222,12 +217,8 @@
       {
         "Id": "links",
         "Enabled": true
-      },
-      {
-        "Id": "voice",
-        "Enabled": false
       }
-    ],
+      ],
     "CompactLayout": true,
     "HoverPeek": true,
     "TwoStageHover": true,

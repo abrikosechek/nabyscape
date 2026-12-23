@@ -45,7 +45,7 @@ public sealed partial class OverlayWindow
                 // A second forecast can replace the view while a previous resize is
                 // queued. Resize the current mounted view, rather than dropping its
                 // only layout notification because the old instance was unloaded.
-                if(expanded && toolsMode=="weather" && toolsContent.Children.OfType<WeatherView>().Any(current=>current.IsLoaded && current.IsVisible) && !assistantOpen && !commandOpen)
+                if(expanded && toolsMode=="weather" && toolsContent.Children.OfType<WeatherView>().Any(current=>current.IsLoaded && current.IsVisible) && !commandOpen)
                     ResizeToolPanel();
             }
             finally{weatherLayoutPending=false;}

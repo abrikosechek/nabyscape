@@ -88,12 +88,6 @@ internal static class MediaExperienceDiagnostics
         }
         using(var output=File.Create(Path.Combine(directory,"lyrics-presets.gif")))gif.Save(output);s.ReduceMotion=true;Motion.Configure(s);
         check("All lyric presets render within the content inset",lyrics.ActualWidth<=Field<StackPanel>(island,"body").ActualWidth+.5);
-        var provider=new AssistantProvider{Name="Local fixture",Model="fixture"};app.Assistant.Options.Providers.Clear();app.Assistant.Options.Providers.Add(provider);app.Assistant.Options.SelectedProvider=provider.Id;app.Assistant.Options.Enabled=true;app.Assistant.SaveOptions();app.Assistant.Conversation.Record("user","Help me plan a calmer workspace.");app.Assistant.Conversation.Record("assistant","Start with the tools you use most. Keep your notes close, and give the rest a little room.");
-        foreach(double width in new[]{300d,526d})
-        {
-            s.PanelWidth=width;s.PanelMaxHeight=460;app.ChangeSettings();island.OpenAssistant(false);await Task.Delay(180);Capture("naby-chat-"+width);var input=Entry("Message AI companion");input.Text="A message draft";input.Select(2,5);s.Accent="#FFFFFF";app.ChangeSettings();await Task.Delay(80);check("AI composer remains usable with preserved draft at "+width+" DIP",Entry("Message AI companion").Text=="A message draft" && input.SelectionStart==2 && input.SelectionLength==5);
-        }
-        island.CloseAssistant();
         var window=new SettingsWindow(app){ShowActivated=false};window.Show();await Task.Delay(160);
         foreach(string category in new[]{"Audio","Layout","Application","Content"})
         {
@@ -105,7 +99,6 @@ internal static class MediaExperienceDiagnostics
                 check("Settings lyric sample never starts an external metadata request",typeof(LyricsService).GetField("pending",Private)!.GetValue(app.Lyrics)==null);
             }
         }
-        window.Close();check("UI diagnostics never start voice or screen sharing",!app.Assistant.VoiceConnected && !app.Assistant.Desktop.Sharing);
         File.WriteAllText(Path.Combine(directory,"capture-notes.txt"),"WPF RenderTargetBitmap captures at 100/150/200% rendering scale; this is not physical monitor/DPI relocation or GPU-presented-frame measurement. Note, task, conversation and lyric text are original fixtures. No credential, microphone, screen sharing, shell action or actual media command used. Lyrics lookup tests use fake HTTP. "+(live?(spectrum?"Real output FFT bands verified from current media in memory. No samples were saved.":"Live source was muted or could not be resolved; measured amplitude fallback verified. No samples were saved."):"Live output spectrum hardware check skipped: no playing media session was available."));
     }
 }

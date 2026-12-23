@@ -18,7 +18,7 @@ internal static class ReactiveAmbientTests
         test("Ambient normalizes malformed colors, scope, selection and nonfinite sensitivity",()=>
         {
             var s=new Settings{AmbientScope="other",AmbientWidgets=new(){"notes","notes","unknown","ai"},AmbientColorSource="other",AmbientCustomColor="#GGGGGG",AmbientAudioResponse="other",AmbientSensitivity=double.NaN};s.Normalize();
-            Assert(s.AmbientScope=="All widgets" && s.AmbientWidgets.SequenceEqual(new[]{"notes","ai"}) && s.AmbientColorSource=="Album cover" && s.AmbientCustomColor=="#7AA8DC" && s.AmbientAudioResponse=="Responsive" && s.AmbientSensitivity==1.4);
+            Assert(s.AmbientScope=="All widgets" && s.AmbientWidgets.SequenceEqual(new[]{"notes"}) && s.AmbientColorSource=="Album cover" && s.AmbientCustomColor=="#7AA8DC" && s.AmbientAudioResponse=="Responsive" && s.AmbientSensitivity==1.4);
         });
         test("Ambient scopes include only chosen content and respect the master switch",()=>
         {

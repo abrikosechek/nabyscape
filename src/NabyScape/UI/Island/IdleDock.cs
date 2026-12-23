@@ -13,8 +13,7 @@ public sealed partial class OverlayWindow
     private bool idleClosed;
     private double lastClosedWidth=double.NaN;
     private bool? idleLayoutState;
-    private bool ClosedVoiceActivity=>app.Assistant.VoiceConnected || app.Assistant.Busy || app.Assistant.Desktop.Sharing;
-    private bool IdleContent=>!FeedbackVisible && app.Notifications.Current==null && !ClosedVoiceActivity &&
+    private bool IdleContent=>!FeedbackVisible && app.Notifications.Current==null &&
         !(ClosedMediaActive) &&
         !(WidgetOn("focus") && app.Session.Focus.Remaining(DateTimeOffset.UtcNow)>0) &&
         !(WidgetOn("timer") && app.Session.Timer.Remaining(DateTimeOffset.UtcNow)>0);
@@ -33,10 +32,6 @@ public sealed partial class OverlayWindow
         double inset=ClosedClockLayout.LeadingInset(slot,idleClosed,compactClock.Visibility==Visibility.Visible,Math.Max(compactClock.ActualWidth,compactClock.DesiredSize.Width));
         if(Math.Abs(activity.Margin.Left-inset)>.5){activity.Margin=new(inset,0,9,0);closedCover.Margin=new(inset,0,9,0);feedbackIcon.Margin=new(inset,0,0,0);}
     }
-    private string ClosedVoiceLabel=>app.Assistant.State switch
-    {
-        AssistantState.Listening=>"Listening",AssistantState.Thinking=>"Thinking…",AssistantState.Speaking=>"Speaking",AssistantState.Connecting=>"Connecting…",AssistantState.Error=>"Voice needs attention",_=>app.Assistant.Desktop.Sharing?"Screen sharing":"Naby voice"
-    };
     private string closedClockKey="";
     // The idle dock shows the date in its middle. While something else takes the middle, the date sits left of the time.
     private void SetClosedClockText()

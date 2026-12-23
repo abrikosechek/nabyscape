@@ -16,7 +16,7 @@ public sealed partial class OverlayWindow
     private System.Drawing.Rectangle brightnessBounds;
     // The slider is moving on its own (reading or easing), so nothing is written back to the display.
     private bool brightnessSync,brightnessEasing;
-    private bool BrightnessControlOnScreen=>!expanded && peeking && !assistantPeeking && !noticeShowing && peekDetailed && peekId=="brightness";
+    private bool BrightnessControlOnScreen=>!expanded && peeking && !noticeShowing && peekDetailed && peekId=="brightness";
 
     private FrameworkElement BuildPeekBrightness()
     {

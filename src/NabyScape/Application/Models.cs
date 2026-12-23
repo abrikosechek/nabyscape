@@ -117,6 +117,7 @@ public sealed partial class Settings
     public bool VolumeFeedback { get; set; }=true;
     public bool BrightnessFeedback { get; set; }=true;
     public bool HideWindowsVolumePopup { get; set; }
+    public bool IslandMascot { get; set; }=true;
     public List<string> RecentColors { get; set; }=new();
     public bool AutoCheckUpdates { get; set; }=true;
     public bool AutoStart { get; set; }
@@ -130,11 +131,11 @@ public sealed partial class Settings
     };
     public static readonly Dictionary<string,string> Names = new()
     {
-        ["voice"]="Naby voice", ["media"]="Media", ["volume"]="Volume", ["brightness"]="Brightness", ["timer"]="Timer", ["stopwatch"]="Stopwatch", ["focus"]="Focus mode",
+        ["media"]="Media", ["volume"]="Volume", ["brightness"]="Brightness", ["timer"]="Timer", ["stopwatch"]="Stopwatch", ["focus"]="Focus mode",
         ["clock"]="Clock & date", ["system"]="System monitor", ["battery"]="Battery", ["shortcuts"]="Shortcuts",["tools"]="Everyday tools",
         ["files"]="File shelf",["notes"]="Notes",["tasks"]="Tasks",["clips"]="Clipboard",["calendar"]="Calendar",["awake"]="Keep awake",["links"]="Clean links",["power"]="Power plan",["weather"]="Weather"
     };
-    public static List<WidgetSetting> Defaults() => Names.Keys.Where(id=>id!="tools").Select(id => new WidgetSetting { Id=id,Enabled=id is not ("stopwatch" or "voice" or "power") }).ToList();
+    public static List<WidgetSetting> Defaults() => Names.Keys.Where(id=>id!="tools").Select(id => new WidgetSetting { Id=id,Enabled=id is not ("stopwatch" or "power") }).ToList();
     public void Normalize()
     {
         NormalizeLanguageAccessibility();
@@ -184,9 +185,10 @@ public sealed partial class Settings
             bool enabled=Widgets[legacy].Enabled;Widgets.RemoveAt(legacy);
             foreach(var tool in Tools)if(!Widgets.Any(w=>w.Id==tool.Id))Widgets.Insert(legacy++,new(){Id=tool.Id,Enabled=enabled && tool.Enabled});
         }
+        Widgets.RemoveAll(w=>w.Id=="voice");AmbientWidgets?.RemoveAll(id=>id=="ai");
         // Settings saved before the brightness page get it next to volume.
         if(!Widgets.Any(w=>w.Id=="brightness") && Widgets.FindIndex(w=>w.Id=="volume") is >=0 and var volumeAt)Widgets.Insert(volumeAt+1,new(){Id="brightness"});
-        foreach(var id in Names.Keys.Where(id=>id!="tools")) if(!Widgets.Any(w=>w.Id==id)) Widgets.Add(new(){Id=id,Enabled=id=="weather" || id is not ("stopwatch" or "voice" or "power") && !ToolNames.ContainsKey(id)});
+        foreach(var id in Names.Keys.Where(id=>id!="tools")) if(!Widgets.Any(w=>w.Id==id)) Widgets.Add(new(){Id=id,Enabled=id=="weather" || id is not ("stopwatch" or "power") && !ToolNames.ContainsKey(id)});
         // Legacy availability also gates hover pages. Hiding a main-panel widget
         // must not remove an independently enabled hover page.
         foreach(var tool in Tools)tool.Enabled|=Widgets.Any(w=>w.Id==tool.Id && w.Enabled);

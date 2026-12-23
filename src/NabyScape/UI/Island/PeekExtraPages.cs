@@ -53,7 +53,7 @@ public sealed partial class OverlayWindow
         }
         else
         {
-            var icon=Icons.Create(id switch{"awake"=>"coffee","voice"=>"mic","links"=>"arrow","power"=>"chip",_=>"folder"},44);icon.HorizontalAlignment=HorizontalAlignment.Center;body.Children.Add(icon);
+            var icon=Icons.Create(id switch{"awake"=>"coffee","links"=>"arrow","power"=>"chip",_=>"folder"},44);icon.HorizontalAlignment=HorizontalAlignment.Center;body.Children.Add(icon);
             var detail=Centered(13,UI.Muted);detail.Margin=new(0,12,0,0);body.Children.Add(detail);extraPeekLabels[id]=detail;
         }
         return PeekPageGrid(PeekHeader(PeekName(id)),body,open);
@@ -72,7 +72,6 @@ public sealed partial class OverlayWindow
             "power"=>"Open to choose a Windows power plan",
             "awake"=>"Keep your computer awake while you work",
             "links"=>"Remove tracking parameters from a link",
-            "voice"=>app.Assistant.VoiceConnected?"Voice session active":"A dedicated space to talk with Naby",
             _=>""
         };
         Motion.Text(label,text);

@@ -115,7 +115,6 @@ internal static class MediaFooterDiagnostics
         check("Volume-only mode keeps its popover within the surface",!controls.SourceButton.IsVisible && controls.VolumeButton.IsVisible && volumeBounds.Top>=0 && volumeBounds.Bottom<=controls.ActualHeight+.5);Capture("volume-only");controls.Close(false);
         foreach(var widget in s.Widgets)if(widget.Id=="media")widget.Enabled=true;s.CompactLayout=false;app.ChangeSettings();island.Reveal(false);await Task.Delay(80);
         check("Classic layout retains its inline volume slider",Field<Slider>("volume").IsVisible && Field<MediaControls?>("mediaControls")==null);
-        check("Fixture leaves voice and screen sharing off",!app.Assistant.VoiceConnected && !app.Assistant.Desktop.Sharing);
         File.WriteAllText(Path.Combine(directory,"capture-notes.txt"),"Actual WPF renders with original artwork/title, injected Spotify/Chrome enumeration and a sample volume slider for screenshots. Actual Windows slider identity checked without modifying its value. No playback, volume/mute/device write, microphone, capture, API key or provider request.");
     }
 }

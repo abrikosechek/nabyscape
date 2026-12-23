@@ -83,7 +83,7 @@ public sealed partial class OverlayWindow
     private void RefreshDockHandles()
     {
         if(moveGrip==null)return;
-        bool visible=(app.Settings.DockUnlocked || Keyboard.Modifiers.HasFlag(ModifierKeys.Alt)) && !userHidden && !IsTucked && !assistantPeeking && !noticeShowing;
+        bool visible=(app.Settings.DockUnlocked || Keyboard.Modifiers.HasFlag(ModifierKeys.Alt)) && !userHidden && !IsTucked && !noticeShowing;
         dockHandles.Visibility=visible?Visibility.Visible:Visibility.Collapsed;if(!visible)return;
         double left=(root.ActualWidth-PaintedWidth)/2;
         Canvas.SetLeft(moveGrip,left+PaintedWidth/2-21);Canvas.SetTop(moveGrip,1);
