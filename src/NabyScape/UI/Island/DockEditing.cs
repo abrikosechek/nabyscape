@@ -34,7 +34,7 @@ public sealed partial class OverlayWindow
             {
                 if(IsAnimating || IsTucked){handle.CancelDrag();return;}
                 dockEditing=true;editingOrigin=DockLayout.From(app.Settings);editingPointer=PointToScreen(Mouse.GetPosition(this));var screen=IslandScreen;double scale=Native.Scale(screen),compact=app.Settings.Width*scale;
-                editingCenter=PointToScreen(new Point(ActualWidth/2,0)).X;editingTop=PointToScreen(new Point()).Y;editingHeight=PaintedHeight;StopHoverTimers();leaveDelay.Stop();
+                editingCenter=PointToScreen(new Point(ActualWidth/2,0)).X;editingTop=PointToScreen(new Point(0,tuckSlide.Y)).Y;editingHeight=PaintedHeight;StopHoverTimers();leaveDelay.Stop();
             };
             handle.DragDelta+=(_,_)=>
             {

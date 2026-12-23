@@ -7,6 +7,10 @@ namespace NabyScape;
 internal static class AutoTuckPolicy
 {
     internal const double EdgeHeight=6;
+    // A small floating offset lives inside the window, which stays at the screen edge: the island slides
+    // in from beyond the display instead of from a clip line, and the gap above it still takes hover.
+    internal const double MaxFloatGap=64;
+    internal static double FloatGap(Settings s)=>s.DockEdge=="Floating" && s.Top>0 && s.Top<=MaxFloatGap?s.Top:0;
     internal static double Offset(double compactHeight,double edge=EdgeHeight)=>-Math.Max(0,compactHeight-Math.Clamp(edge,0,12));
     internal static bool ShouldTuck(bool requested,bool manuallyHidden,bool expanded,bool peeking,bool engaged)=>requested && !manuallyHidden && !engaged;
     internal static bool CanHover(bool manuallyHidden,bool requested,bool tucked)=>!manuallyHidden && requested && tucked;
@@ -19,6 +23,29 @@ public sealed partial class OverlayWindow
     private double tuckDestination,tuckDestinationX;
     internal bool TuckMoving=>tuckMotion.Active;
     private bool tucked,tuckPreview,manualTuck;
+    // From the open view the island folds back into its pill first, then leaves the screen.
+    private System.Windows.Threading.DispatcherTimer? tuckWait;
+    private void SlideTuck(double milliseconds)
+    {tuckMotion.Go(tuckSlide,TranslateTransform.YProperty,tuckDestination,milliseconds);tuckMotion.Go(tuckSlide,TranslateTransform.XProperty,tuckDestinationX,milliseconds);}
+    private void SlideTuckAfterFold()
+    {
+        if(tuckWait==null){tuckWait=new();tuckWait.Tick+=(_,_)=>{tuckWait!.Stop();if(tucked)SlideTuck(app.Settings.AnimationMs);};}
+        tuckWait.Stop();tuckWait.Interval=TimeSpan.FromMilliseconds(app.Settings.AnimationMs*.8);tuckWait.Start();
+    }
+    private double FloatGap=>AutoTuckPolicy.FloatGap(app.Settings);
+    // Barely opaque, so the layered window receives the pointer above the floating island.
+    private readonly System.Windows.Controls.Border gapCatcher=new(){Background=new SolidColorBrush(Color.FromArgb(1,0,0,0)),HorizontalAlignment=HorizontalAlignment.Left,VerticalAlignment=VerticalAlignment.Top,Visibility=Visibility.Collapsed};
+    private void UpdateFloatGap()
+    {
+        double gap=FloatGap;var bounds=surface.Contour.Bounds;
+        if(gap<=0 || bounds.IsEmpty){gapCatcher.Visibility=Visibility.Collapsed;return;}
+        gapCatcher.Visibility=Visibility.Visible;gapCatcher.Width=bounds.Width;gapCatcher.Height=gap;gapCatcher.Margin=new(bounds.Left,-gap,0,0);
+    }
+    private bool InFloatGap(Point point)
+    {
+        if(tucked || FloatGap<=0)return false;var bounds=surface.Contour.Bounds;
+        return !bounds.IsEmpty && point.Y>=0 && point.Y<=tuckSlide.Y+bounds.Top+1 && point.X>=tuckSlide.X+bounds.Left && point.X<=tuckSlide.X+bounds.Right;
+    }
     private bool TuckRequested=>manualTuck || !feedbackUntuck && (app.Settings.AlwaysTucked || environmentHidden);
     internal bool ManualTuck=>manualTuck;
     internal void FlushPreferenceEditors()
@@ -41,33 +68,38 @@ public sealed partial class OverlayWindow
         }
     }
     internal Rect VisibleBounds=>VisibleContour.Bounds;
-    internal bool VisiblePoint(Point point)=>point.X>=0 && point.Y>=0 && point.X<ActualWidth && point.Y<ActualHeight && dockBoundary.FillContains(point) && surface.Contour.FillContains(new Point(point.X-tuckSlide.X,point.Y-tuckSlide.Y));
+    internal bool VisiblePoint(Point point)=>point.X>=0 && point.Y>=0 && point.X<ActualWidth && point.Y<ActualHeight && dockBoundary.FillContains(point) && (surface.Contour.FillContains(new Point(point.X-tuckSlide.X,point.Y-tuckSlide.Y)) || InFloatGap(point));
     private void ApplyEnvironmentTuck(){if(TuckRequested && !userHidden && !expanded && !peeking)SetTucked(true);else if(!TuckRequested)SetTucked(false);}
     private void SetTucked(bool value)
     {
         bool changed=tucked!=value;tucked=value;ConfigureDisplayFollow();UpdateAmbientMotion();
-        double destination=0,destinationX=0;
+        double destination=value?0:FloatGap,destinationX=0;
         if(value)
         {
             if(app.Settings.DockEdge is "Left" or "Right")destinationX=(app.Settings.Width-app.Settings.TuckEdge)*(app.Settings.DockEdge=="Left"?-1:1);
             else destination=AutoTuckPolicy.Offset(app.Settings.Height,app.Settings.TuckEdge)*(app.Settings.DockEdge=="Bottom"?-1:1);
         }
         // Manual hide must cancel an in-flight reveal even when its destination is already zero.
-        if(userHidden){tuckDestination=destination;tuckDestinationX=destinationX;tuckMotion.Dispose();tuckSlide.X=destinationX;tuckSlide.Y=destination;return;}
+        if(userHidden){tuckWait?.Stop();tuckDestination=destination;tuckDestinationX=destinationX;tuckMotion.Dispose();tuckSlide.X=destinationX;tuckSlide.Y=destination;return;}
         if(!changed && Math.Abs(destination-tuckDestination)<.001 && Math.Abs(destinationX-tuckDestinationX)<.001 && (Motion.Enabled || !tuckMotion.Active))return;
-        tuckDestination=destination;tuckDestinationX=destinationX;
+        tuckDestination=destination;tuckDestinationX=destinationX;tuckWait?.Stop();
+        // Leaving from the open view travels as gently as opening does.
+        bool fromOpen=value && PaintedHeight>app.Settings.Height+6;
         if(value && changed)
         {
             // Contract and translate from the current display state, including a rapid reversal.
-            motion.Go(surface,IslandSurface.SurfaceWidthProperty,app.Settings.Width,app.Settings.AnimationMs);
-            motion.Go(surface,IslandSurface.SurfaceHeightProperty,app.Settings.Height,app.Settings.AnimationMs);
-            motion.Go(surface,IslandSurface.GlassLiftProperty,0,app.Settings.AnimationMs);
-            scroll.Visibility=peekPanel.Visibility=Visibility.Collapsed;
-            compact.BeginAnimation(OpacityProperty,null);compact.Opacity=1;compact.IsHitTestVisible=true;
+            double shrink=app.Settings.AnimationMs;
+            motion.Go(surface,IslandSurface.SurfaceWidthProperty,app.Settings.Width,shrink);
+            motion.Go(surface,IslandSurface.SurfaceHeightProperty,app.Settings.Height,shrink);
+            motion.Go(surface,IslandSurface.GlassLiftProperty,0,shrink);
+            // Collapse has already started the content transition; restarting or resetting it here would cut it.
+            peekPanel.IsHitTestVisible=scroll.IsHitTestVisible=false;compact.IsHitTestVisible=true;
+            motion.OnComplete(()=>{if(expanded || peeking)return;scroll.Visibility=peekPanel.Visibility=assistantPeek.Visibility=Visibility.Collapsed;SyncAssistantVisibility();});
             InvalidateSystemMonitor();StopLiveRendering();liveTick.Stop();ClearFeedback();
         }
         if(!Motion.Enabled){tuckMotion.Dispose();tuckSlide.X=destinationX;tuckSlide.Y=destination;}
-        else {double slide=value?app.Settings.AnimationMs:OpenMs;tuckMotion.Go(tuckSlide,TranslateTransform.YProperty,destination,slide);tuckMotion.Go(tuckSlide,TranslateTransform.XProperty,destinationX,slide);}
+        else if(fromOpen)SlideTuckAfterFold();
+        else SlideTuck(value?app.Settings.AnimationMs:OpenMs);
         if(changed && !value)ConfigureLiveActivity();
         if(changed && !value)RefreshIdleDock();
     }

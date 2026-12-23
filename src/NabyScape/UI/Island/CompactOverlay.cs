@@ -35,7 +35,8 @@ public sealed partial class OverlayWindow
     // Hover opens and closes without a dwell; the short leave grace only absorbs pointer jitter on the edge.
     private static readonly TimeSpan HoverOpenDelay=TimeSpan.Zero,HoverCloseDelay=TimeSpan.FromMilliseconds(30);
     private readonly DispatcherTimer hoverDelay=new(){Interval=HoverOpenDelay},leaveDelay=new(){Interval=HoverCloseDelay},seekDelay=new(){Interval=TimeSpan.FromMilliseconds(140)};
-    private double HostHeight
+    private double HostHeight=>SurfaceHostHeight+FloatGap;
+    private double SurfaceHostHeight
     {
         get
         {
