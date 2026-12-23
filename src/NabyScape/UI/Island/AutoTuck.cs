@@ -94,7 +94,7 @@ public sealed partial class OverlayWindow
             motion.Go(surface,IslandSurface.GlassLiftProperty,0,shrink);
             // Collapse has already started the content transition; restarting or resetting it here would cut it.
             peekPanel.IsHitTestVisible=scroll.IsHitTestVisible=false;compact.IsHitTestVisible=true;
-            motion.OnComplete(()=>{if(expanded || peeking)return;scroll.Visibility=peekPanel.Visibility=assistantPeek.Visibility=Visibility.Collapsed;SyncAssistantVisibility();});
+            motion.OnComplete(()=>{if(expanded || peeking)return;scroll.Visibility=peekPanel.Visibility=Visibility.Collapsed;SyncAssistantVisibility();});
             InvalidateSystemMonitor();StopLiveRendering();liveTick.Stop();ClearFeedback();
         }
         if(!Motion.Enabled){tuckMotion.Dispose();tuckSlide.X=destinationX;tuckSlide.Y=destination;}

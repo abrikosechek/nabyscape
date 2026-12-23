@@ -17,7 +17,7 @@ public sealed partial class OverlayWindow
     private Border? bannerProgress;
     internal bool NoticeBannerOpen=>bannerShowing && noticeShowing;
     internal static double BannerSeconds(Settings s)=>Math.Clamp(s.NotificationSeconds,4,12);
-    private bool BannerBlocked=>userHidden || expanded || peeking || fileDragActive || dockEditing || PeekInteractionActive || FeedbackVisible || assistantOpen || commandOpen;
+    private bool BannerBlocked=>userHidden || expanded || peeking || fileDragActive || dockEditing || PeekInteractionActive || FeedbackVisible || commandOpen;
     private void QueueNoticeBanner()
     {
         if(DiagnosticRun && !DiagnosticBanners)return;

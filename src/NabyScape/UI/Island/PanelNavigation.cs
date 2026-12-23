@@ -14,7 +14,7 @@ public sealed partial class OverlayWindow
     private static bool PanelGestureBlocked(DependencyObject? source)
     {for(var node=source;node!=null;node=node is Visual?VisualTreeHelper.GetParent(node):LogicalTreeHelper.GetParent(node))if(node is ButtonBase or TextBoxBase or Slider or Thumb or ScrollBar or ComboBox || node is FrameworkElement f && f.Tag as string is "file-drag" or "media-popover")return true;return false;}
     // Two-state island: no tab strip to swipe through; the wheel only scrolls.
-    private bool CanPanelSwipe=>expanded && !app.Settings.TwoStateIsland && app.Settings.CompactLayout && app.Settings.PanelSwipe && !commandOpen && !assistantOpen;
+    private bool CanPanelSwipe=>expanded && !app.Settings.TwoStateIsland && app.Settings.CompactLayout && app.Settings.PanelSwipe && !commandOpen;
     internal bool RoutePanelWheel(int delta,bool horizontal,DependencyObject? source)
     {
         if(!CanPanelSwipe)return false;

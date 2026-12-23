@@ -50,7 +50,7 @@ public sealed partial class OverlayWindow
     internal bool PeekTabSafe=>peekViews.Where(pair=>pair.Key!=peekId).All(pair=>KeyboardNavigation.GetTabNavigation(pair.Value)==KeyboardNavigationMode.None);
     internal bool PeekMoving=>peekMoves.Values.Any(move=>move.HasAnimatedProperties);
     private string[]? hoverDeckCache;
-    private void InvalidateHoverDeck(){hoverDeckCache=null;if(peekInitialized && peeking && !assistantPeeking){PreparePeekDeck();UpdatePeek();}}
+    private void InvalidateHoverDeck(){hoverDeckCache=null;if(peekInitialized && peeking){PreparePeekDeck();UpdatePeek();}}
     private string[] PeekPages()
     {
         var ids=hoverDeckCache??=HoverPagePolicy.Pages(app.Settings);
@@ -101,8 +101,8 @@ public sealed partial class OverlayWindow
         peekViewport.ManipulationDelta+=(_,e)=>{if(peekTouching){DragPeek(e.CumulativeManipulation.Translation.X);e.Handled=true;}};
         peekViewport.ManipulationCompleted+=(_,e)=>{if(peekTouching){peekTouching=false;FinishPeekSwipe(peekOffset);e.Handled=true;}};
         // Two-state island: a click on a page only interacts with it (and pins the view); it no longer opens a larger panel.
-        peekViewport.MouseLeftButtonUp+=(_,e)=>{if(peekSuppressClick){peekSuppressClick=false;e.Handled=true;return;}if(assistantPeeking && !PeekGestureBlocked(e.OriginalSource as DependencyObject)){OpenAssistant();e.Handled=true;}};
-        PreviewKeyDown+=(_,e)=>{if(!peeking || assistantPeeking || Keyboard.FocusedElement is TextBox or Slider)return;if(e.Key is Key.Left or Key.Right){NavigatePeek(e.Key==Key.Right?1:-1);e.Handled=true;}};
+        peekViewport.MouseLeftButtonUp+=(_,e)=>{if(peekSuppressClick){peekSuppressClick=false;e.Handled=true;return;}};
+        PreviewKeyDown+=(_,e)=>{if(!peeking || Keyboard.FocusedElement is TextBox or Slider)return;if(e.Key is Key.Left or Key.Right){NavigatePeek(e.Key==Key.Right?1:-1);e.Handled=true;}};
     }
     internal static bool PeekGestureBlocked(DependencyObject? source)
     {
@@ -147,7 +147,7 @@ public sealed partial class OverlayWindow
     private void PinPeek()
     {if(!peeking || noticeShowing)return;peekPinned=true;leaveDelay.Stop();automaticPreview=false;activityDismiss.Stop();}
     private void PromotePeek()
-    {if(!peeking || assistantPeeking)return;bool compact=!peekDetailed;detailDelay.Stop();peekDetailed=true;automaticPreview=false;activityDismiss.Stop();ApplyPeekGeometry();UpdateToolPeeks();motion.Go(surface,IslandSurface.SurfaceHeightProperty,PeekExpandedHeight,compact?OpenMs:app.Settings.AnimationMs);if(compact){RevealPeekDetails();motion.OnComplete(()=>{});}}
+    {if(!peeking)return;bool compact=!peekDetailed;detailDelay.Stop();peekDetailed=true;automaticPreview=false;activityDismiss.Stop();ApplyPeekGeometry();UpdateToolPeeks();motion.Go(surface,IslandSurface.SurfaceHeightProperty,PeekExpandedHeight,compact?OpenMs:app.Settings.AnimationMs);if(compact){RevealPeekDetails();motion.OnComplete(()=>{});}}
     // The cover row stays where it is; everything below it fades in while the island grows.
     private void RevealPeekDetails()
     {
@@ -155,7 +155,7 @@ public sealed partial class OverlayWindow
         Motion.Appear(peekFooter,130,260);
     }
     internal void SelectPeek(string id)
-    {id=PeekAlias(id);if(noticeShowing || !peeking || assistantPeeking || !PeekPages().Contains(id))return;PromotePeek();var ids=PeekPages();int old=Array.IndexOf(ids,peekId),next=Array.IndexOf(ids,id);double start=(next-old)*PeekWidth;if(Math.Abs(next-old)>1){peekId=id;LayoutPeek(0,false);peekViews[id].Opacity=.65;Motion.Fade(peekViews[id],1,160);UpdatePeekDeck();return;}if(next==old){LayoutPeek(0,true);return;}peekId=id;LayoutPeek(start,false);UpdatePeekDeck();LayoutPeek(0,true);WakeLiveRendering();}
+    {id=PeekAlias(id);if(noticeShowing || !peeking || !PeekPages().Contains(id))return;PromotePeek();var ids=PeekPages();int old=Array.IndexOf(ids,peekId),next=Array.IndexOf(ids,id);double start=(next-old)*PeekWidth;if(Math.Abs(next-old)>1){peekId=id;LayoutPeek(0,false);peekViews[id].Opacity=.65;Motion.Fade(peekViews[id],1,160);UpdatePeekDeck();return;}if(next==old){LayoutPeek(0,true);return;}peekId=id;LayoutPeek(start,false);UpdatePeekDeck();LayoutPeek(0,true);WakeLiveRendering();}
     internal void NavigatePeek(int direction)
     {var ids=PeekPages();int index=Array.IndexOf(ids,peekId);if(ids.Length>0)SelectPeek(ids[Math.Clamp(index+Math.Sign(direction),0,ids.Length-1)]);}
     private void LayoutPeek(double offset,bool animate)
@@ -180,7 +180,7 @@ public sealed partial class OverlayWindow
     internal bool RoutePeekWheel(int delta,bool horizontal,DependencyObject? source)=>false;
     private bool RoutePeekWheelPaging(int delta,bool horizontal,DependencyObject? source)
     {
-        if(!peeking || noticeShowing || assistantPeeking)return false;
+        if(!peeking || noticeShowing)return false;
         // Only the focused multiline editor keeps its native vertical scrolling.
         if(!VisibilityPolicy.CarouselOwnsWheel(peeking,horizontal,peekNote?.IsKeyboardFocusWithin==true,IsPeekNoteSource(source)))return false;
         int direction=peekWheel.Push(horizontal?delta:-delta,Environment.TickCount64);
@@ -191,7 +191,6 @@ public sealed partial class OverlayWindow
     {for(var node=source;node!=null;node=node is Visual?VisualTreeHelper.GetParent(node):LogicalTreeHelper.GetParent(node))if(node==peekNote)return true;return false;}
     private void ApplyPeekGeometry()
     {
-        if(assistantPeeking){LayoutAssistantPeek();return;}
         double height=PeekHeight;
         // The compact view keeps only the cover row: the seek strip, times and volume rows collapse.
         if(peekMedia.RowDefinitions.Count>3){peekMedia.RowDefinitions[1].Height=peekMedia.RowDefinitions[2].Height=new(peekDetailed?22:0);peekMedia.RowDefinitions[3].Height=new(peekDetailed?40:0);}
@@ -220,7 +219,6 @@ public sealed partial class OverlayWindow
     }
     internal void OpenPeekPage()
     {
-        if(assistantPeeking){OpenAssistant();return;}
         if(!HoverPagePolicy.Available(app.Settings,peekId))return;
         if(HoverPagePolicy.IsTool(peekId)){ShowTools(peekId);return;}
         OpenHoverPanel(peekId);

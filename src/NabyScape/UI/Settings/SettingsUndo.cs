@@ -34,7 +34,7 @@ public sealed partial class SettingsWindow
             app.ChangeSettings();
             if(!app.SettingsSaveSucceeded){SetSaveFeedback("Undo is active for this session but could not be saved. Choose Retry save.",true);return;}
             savedSettings=JsonSerializer.SerializeToElement(app.Settings);undoValues.Clear();undoSettings.Visibility=Visibility.Collapsed;
-            if(current!="AI")Navigate(current);SetSaveFeedback("Undone · your previous appearance, layout or widget choices are saved.");
+            Navigate(current);SetSaveFeedback("Undone · your previous appearance, layout or widget choices are saved.");
         }
         catch(Exception ex){app.Store.Log(ex);SetSaveFeedback("Could not undo this change. Choose Retry save.",true);}
         finally{applyingSettings=false;}

@@ -40,21 +40,19 @@ public sealed partial class OverlayWindow
     {
         get
         {
-            if(assistantOpen || VoiceRoomOpen)return AssistantView.PanelSize(app.Settings,VoiceRoomOpen).Height;
             if(!app.Settings.CompactLayout)return expandedHeight;
             var screen=Native.ChooseScreen(app.Settings);return Math.Min(app.Settings.PanelMaxHeight,screen.WorkingArea.Height/Native.Scale(screen)-16);
         }
     }
     internal bool IsPeeking=>peeking;
     internal string ActivePage=>activePage;
-    private static string PageFor(string widget)=>Settings.ToolNames.ContainsKey(widget)?widget:widget switch{"media" or "volume"=>"media","timer" or "focus"=>"focus","stopwatch"=>"stopwatch","voice"=>"voice","shortcuts"=>"access","tools"=>"tools",_=>"status"};
-    private static string PageName(string page)=>Localization.Text(Settings.ToolNames.TryGetValue(page,out var tool)?tool:page switch{"media"=>"Media","focus"=>"Focus","stopwatch"=>"Stopwatch","voice"=>"Naby voice","status"=>"Status","tools"=>"Tools",_=>"Launch"});
+    private static string PageFor(string widget)=>Settings.ToolNames.ContainsKey(widget)?widget:widget switch{"media" or "volume"=>"media","timer" or "focus"=>"focus","stopwatch"=>"stopwatch","shortcuts"=>"access","tools"=>"tools",_=>"status"};
+    private static string PageName(string page)=>Localization.Text(Settings.ToolNames.TryGetValue(page,out var tool)?tool:page switch{"media"=>"Media","focus"=>"Focus","stopwatch"=>"Stopwatch","status"=>"Status","tools"=>"Tools",_=>"Launch"});
     private string? hoverPanelWidget;
     private bool WidgetOn(string id)=>id==hoverPanelWidget || app.Settings.Widgets.Any(w=>w.Enabled && w.Id==id);
     private IEnumerable<WidgetSetting> PanelWidgets=>app.Settings.Widgets.Where(w=>w.Enabled || w.Id==hoverPanelWidget);
     private void OpenHoverPanel(string widget,bool activate=true)
     {
-        LeaveAssistantPanel();
         string page=PageFor(widget);
         bool hidden=!app.Settings.Widgets.Any(w=>w.Enabled && w.Id==widget) || !app.Settings.CompactLayout && Settings.ToolNames.ContainsKey(widget);
         bool leavingMixer=classicMixerOpen;classicMixerOpen=false;
@@ -87,7 +85,7 @@ public sealed partial class OverlayWindow
         leaveDelay.Tick+=(_,_)=>
         {
             // A click inside pins the open view until Esc or a click outside.
-            leaveDelay.Stop();if(!(peeking || TuckRequested) || (peeking && peekPinned) || AssistantReplyVisible || PointerInside() || fileDragActive)return;
+            leaveDelay.Stop();if(!(peeking || TuckRequested) || (peeking && peekPinned) || PointerInside() || fileDragActive)return;
             // A drop-down hanging outside the panel keeps it open; collapse once it closes with the pointer outside.
             if(OwnedPopupOpen){leaveDelay.Start();return;}
             // Mid-drag or in an editor: look again shortly instead of staying open forever.
@@ -141,7 +139,7 @@ public sealed partial class OverlayWindow
     }
     private void UpdatePeek()
     {
-        if(!peeking || noticeShowing || assistantPeeking)return;
+        if(!peeking || noticeShowing)return;
         UpdatePeekDeck();
         bool media=app.Media.Available;ApplyMediaTypography(peekTitle,media && app.Settings.BoldMediaTitle);
         peekArt.Visibility=media && app.Media.Artwork!=null?Visibility.Visible:Visibility.Collapsed;SwapArtwork(peekArt,media?app.Media.Artwork:null);
@@ -170,9 +168,8 @@ public sealed partial class OverlayWindow
         if(timelinePanel.Parent is Panel old)old.Children.Remove(timelinePanel);
         title.FontSize=18;artist.FontSize=12;artwork.Width=artwork.Height=88;clock.FontSize=26;
         var navigation=new Grid{Tag="panel-navigation",Margin=new(0,0,0,app.Settings.SectionGap)};
-        // Equal side columns keep the page dots centered: Naby on the left, notifications and Settings on the right.
+        // Equal side columns keep the page dots centered, with notifications and Settings on the right.
         navigation.ColumnDefinitions.Add(new(){Width=new GridLength(60)});navigation.ColumnDefinitions.Add(new());navigation.ColumnDefinitions.Add(new(){Width=new GridLength(60)});
-        var launcher=AssistantLauncher();launcher.HorizontalAlignment=HorizontalAlignment.Left;navigation.Children.Add(launcher);
         var settings=Icons.Button("settings","Settings",app.ShowSettings,false,28);settings.Margin=new(4,0,0,0);settings.Background=Brushes.Transparent;
         var trailing=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};trailing.Children.Add(NotificationBell(28));trailing.Children.Add(settings);Grid.SetColumn(trailing,2);navigation.Children.Add(trailing);
         if(app.Settings.TwoStateIsland)
@@ -181,7 +178,7 @@ public sealed partial class OverlayWindow
             var back=UI.Button("‹ "+Localization.Text("Back"),ReturnToPeek);back.Padding=new(8,4,8,4);back.FontSize=11;back.MinHeight=28;back.Background=Brushes.Transparent;back.HorizontalAlignment=HorizontalAlignment.Left;UI.Named(back,"Back to the island view");
             roomTitle.FontSize=12;roomTitle.FontWeight=FontWeights.SemiBold;roomTitle.VerticalAlignment=VerticalAlignment.Center;roomTitle.HorizontalAlignment=HorizontalAlignment.Center;roomTitle.Text=PageName(activePage);
             var middle=new Grid();middle.Children.Add(roomTitle);Grid.SetColumn(middle,1);navigation.Children.Add(middle);
-            navigation.Children.Remove(launcher);navigation.Children.Add(back);
+            navigation.Children.Add(back);
             body.Children.Add(navigation);body.Children.Add(compactPageHost);
             foreach(string page in PanelWidgets.Select(w=>PageFor(w.Id)).Distinct())
             {FrameworkElement view;if(page==activePage)view=BuildCompactPage(page);else{view=new Border();pendingCompactPages.Add(page);}view.Visibility=Visibility.Collapsed;compactPages[page]=view;compactPageHost.Children.Add(view);}
@@ -209,7 +206,6 @@ public sealed partial class OverlayWindow
     }
     internal void SelectPage(string page,bool animate=true)
     {
-        LeaveAssistantPanel();
         mediaControls?.Close(false);EnsureBody();
 
         if(!app.Settings.CompactLayout || commandOpen || !compactPages.ContainsKey(page))return;
@@ -254,7 +250,6 @@ public sealed partial class OverlayWindow
             var controls=BuildMediaControls(panel);
             return WidgetOn("media")?WrapMediaLyrics(controls):controls;
         }
-        if(page=="voice")return new AssistantVoiceView(app);
         if(page=="stopwatch")return new StopwatchView(app);
         if(page=="focus")
         {
@@ -303,6 +298,6 @@ public sealed partial class OverlayWindow
     private void QueueMediaLayout()
     {
         if(mediaLayoutPending)return;mediaLayoutPending=true;
-        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded,()=>{mediaLayoutPending=false;if(expanded && app.Settings.CompactLayout && activePage=="media" && !assistantOpen && !commandOpen)ResizeToolPanel();});
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded,()=>{mediaLayoutPending=false;if(expanded && app.Settings.CompactLayout && activePage=="media" && !commandOpen)ResizeToolPanel();});
     }
 }

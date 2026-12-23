@@ -16,7 +16,6 @@ internal static class InstallationInputTests
             using var json=JsonDocument.Parse(stream);
             foreach(var property in typeof(Settings).GetProperties(System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.Instance))
                 if(property.CanWrite && property.Name!="Shortcuts")Check(json.RootElement.TryGetProperty(property.Name,out _));
-            var companion=new AssistantOptions();Check(companion.Enabled && companion.IslandCharacter && companion.WidgetNavigation && !companion.WakeWord.Enabled && companion.Providers.Count==0);
             var defaults=FactoryDefaults.Create();Check(defaults.LyricsEnabled && defaults.ClipboardHistory && defaults.DownloadsEnabled && defaults.AutoStart && defaults.NotificationDelivery=="Both" && !defaults.AutoDownloadUpdates);
             Check(defaults.Monitor=="" && defaults.DisplayMode=="Primary" && defaults.WeatherCity=="" && defaults.WeatherLatitude==null && defaults.DownloadsFolder=="" && defaults.CountdownSoundFile=="" && defaults.Shortcuts.Count==2);
             string root=Path.Combine(Path.GetTempPath(),"NabyScape-fresh-preference-fixture-"+Guid.NewGuid().ToString("N"));
@@ -28,23 +27,6 @@ internal static class InstallationInputTests
             }
             finally{foreach(string file in Directory.GetFiles(root))File.Delete(file);Directory.Delete(root);}
             Check(Installer.Uninstaller.Contains("Get-NabyDataRoots") && Installer.Uninstaller.Contains("Remove-NabySavedKeys") && Installer.Uninstaller.Contains("Also remove my data and downloaded ASR / TTS models"));
-        });
-        test("Selected wake microphone stream satisfies the real Windows Speech adapter without hardware",()=>
-        {
-            using var stream=new AssistantWakeInput(null);
-            var type=typeof(System.Speech.Recognition.SpeechRecognitionEngine).Assembly.GetType("System.Speech.Internal.SapiInterop.SpAudioStreamWrapper",true)!;
-            var format=new System.Speech.AudioFormat.SpeechAudioFormatInfo(16000,System.Speech.AudioFormat.AudioBitsPerSample.Sixteen,System.Speech.AudioFormat.AudioChannel.Mono);
-            using var adapter=(IDisposable)Activator.CreateInstance(type,System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic,null,new object[]{stream,format},null)!;
-            Check(stream.Length==long.MaxValue && stream.Position==0 && stream.Seek(0,SeekOrigin.Begin)==0);
-            stream.Feed(new byte[]{1,2,3,4});var bytes=new byte[4];var count=System.Runtime.InteropServices.Marshal.AllocHGlobal(IntPtr.Size);
-            try
-            {
-                type.GetMethod("Read")!.Invoke(adapter,new object[]{bytes,4,count});
-                Check(System.Runtime.InteropServices.Marshal.ReadIntPtr(count).ToInt64()==4 && bytes[3]==4 && stream.Position==4 && stream.Seek(0,SeekOrigin.Current)==4);
-            }
-            finally{System.Runtime.InteropServices.Marshal.FreeHGlobal(count);}
-            var waiting=System.Threading.Tasks.Task.Run(()=>stream.Read(new byte[4],0,4));stream.Dispose();
-            Check(waiting.Wait(3000) && waiting.Result==0);
         });
         test("Installer rollback copies the verified legacy binary in place without accepting corrupt bytes",()=>
         {
@@ -67,15 +49,6 @@ internal static class InstallationInputTests
                 var imported=new Settings();CustomizationProfile.Import(JsonSerializer.Serialize(new{format="luma.layout.v1",values=new{CategoryStyle=style}}),imported);Check(imported.CategoryStyle=="Dots");
             }
             Check(new Settings().CategoryStyle=="Dots" && FactoryDefaults.Create().CategoryStyle=="Dots");
-        });
-        test("Microphone selection survives device reordering and rejects missing or ambiguous inputs",()=>
-        {
-            var devices=new[]{new AssistantMicrophone("","Default",-1),new AssistantMicrophone("usb-a","Desk microphone",3),new AssistantMicrophone("usb-b","Headset",0)};
-            Check(AssistantMicrophones.Resolve("",devices)==-1 && AssistantMicrophones.Resolve("usb-a",devices)==3);
-            Reject(()=>AssistantMicrophones.Resolve("unplugged",devices));
-            Reject(()=>AssistantMicrophones.Resolve("usb-a",new[]{devices[1],devices[1] with{Number=1}}));
-            var saved=JsonSerializer.Deserialize<AssistantOptions>(JsonSerializer.Serialize(new AssistantOptions{MicrophoneId="usb-a"}))!;
-            Check(saved.MicrophoneId=="usb-a" && new AssistantOptions().MicrophoneId=="");
         });
         test("Installer accepts dedicated custom folders and rejects root data relative and network paths",()=>
         {

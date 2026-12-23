@@ -20,13 +20,10 @@ internal static class SelfTests
         {
             if(checks.Count==0){failed++;checks.Add("FAIL  No tests matched the requested filter.");}
             checks.Add($"RESULT: {checks.Count-failed} passed, {failed} failed");
-            checks.AddRange(AssistantCaptureTests.Evidence);
             if(reportAt>=0 && reportAt+1<args.Length)File.WriteAllLines(args[reportAt+1],checks);
             Environment.ExitCode=failed==0?0:1;
         }
         WpfOptimizationTests.Run(Test);
-        if(Array.Exists(args,a=>a=="--capture-optimization-tests-only"))
-        {AssistantCaptureTests.Run(Test);Finish();return;}
         Test("Factory preferences match the selected daily setup without personal content",()=>
         {
             var s=FactoryDefaults.Create();
@@ -35,12 +32,12 @@ internal static class SelfTests
             Assert(s.ClosedAmbient && s.AmbientScope=="Music only" && s.AmbientStrength==.2 && s.AmbientMotion=="Breathe" && s.WaveformSource=="Spectrum" && s.WaveformSensitivity==3);
             Assert(s.ClosedMediaIcon=="Artwork" && s.ClosedMediaContent=="Waveform" && !s.DetachablePreviews);
             Assert(HoverPagePolicy.Pages(s).SequenceEqual(s.Widgets.Where(w=>w.Enabled && HoverPagePolicy.Ids.Contains(w.Id)).Select(w=>w.Id)));
-            Assert(string.Join(",",s.Widgets.Select(w=>w.Id))=="media,volume,brightness,timer,focus,clock,weather,system,battery,shortcuts,stopwatch,files,notes,tasks,clips,calendar,awake,links,voice,power" && s.Widgets.All(w=>w.Enabled!=(w.Id is "voice" or "power")));
+            Assert(string.Join(",",s.Widgets.Select(w=>w.Id))=="media,volume,brightness,timer,focus,clock,weather,system,battery,shortcuts,stopwatch,files,notes,tasks,clips,calendar,awake,links,power" && s.Widgets.All(w=>w.Enabled!=(w.Id=="power")));
             Assert(s.AutoCheckUpdates && !s.AutoDownloadUpdates);
             Assert(s.ClipboardHistory && s.AutoStart && s.DownloadsEnabled && s.DownloadsFolder=="" && s.Monitor=="" && s.RecentColors.Count==0);
             Assert(s.LyricsEnabled && s.NotificationDelivery=="Both" && s.QuietHours && s.QuietStart==22 && s.QuietEnd==7 && s.NotificationSeconds==10);
             Assert(s.Shortcuts.Count==2 && s.Shortcuts[0].Target=="explorer.exe" && s.Shortcuts[1].Target=="ms-settings:");
-            s.HoverViews[0].Enabled=false;s.Widgets.Clear();Assert(FactoryDefaults.Create().HoverViews[0].Enabled && FactoryDefaults.Create().Widgets.Count==20);
+            s.HoverViews[0].Enabled=false;s.Widgets.Clear();Assert(FactoryDefaults.Create().HoverViews[0].Enabled && FactoryDefaults.Create().Widgets.Count==19);
         });
         Test("App resources retain installer notices, theme and icon after source relocation",()=>
         {
@@ -52,12 +49,7 @@ internal static class SelfTests
             var keys=reader.Cast<System.Collections.DictionaryEntry>().Select(entry=>entry.Key.ToString()).ToArray();
             Assert(keys.Contains("theme.baml") && keys.Contains("assets/island.ico"),"WPF resource paths changed");
         });
-        MinimalWidgetTests.Run(Test);ReactiveAmbientTests.Run(Test);PremiumExperienceTests.Run(Test);AssistantProviderTests.Run(Test);
-        AssistantVoiceTests.Run(Test);
-        AssistantSpeechRemovalTests.Run(Test);
-        UxCompletionTests.Run(Test);
-        AssistantCoreTests.Run(Test);
-        AssistantCaptureTests.Run(Test);
+        MinimalWidgetTests.Run(Test);ReactiveAmbientTests.Run(Test);PremiumExperienceTests.Run(Test);
         Stage5Tests.Run((name,pass)=>Test("Stage5: "+name,()=>Assert(pass)));
         InteractionFeatureTests.Run((name,pass)=>Test(name,()=>Assert(pass)));
         WaveformMotionTests.Run((name,pass)=>Test(name,()=>Assert(pass)));

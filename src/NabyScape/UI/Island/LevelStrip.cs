@@ -19,7 +19,7 @@ public sealed partial class OverlayWindow
     private readonly DispatcherTimer levelStripHide=new(){Interval=TimeSpan.FromMilliseconds(1600)};
     internal bool LevelStripShown {get;private set;}
     // Pages that already show the volume do not need the capsule.
-    private bool VolumeControlOnScreen=>expanded?!assistantOpen && !commandOpen && (activePage=="media" || volume.IsVisible):peeking && !assistantPeeking && !noticeShowing && peekDetailed && peekId is "media" or "volume";
+    private bool VolumeControlOnScreen=>expanded?!commandOpen && (activePage=="media" || volume.IsVisible):peeking && !noticeShowing && peekDetailed && peekId is "media" or "volume";
 
     private void EnsureLevelStrip()
     {

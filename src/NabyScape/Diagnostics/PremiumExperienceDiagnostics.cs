@@ -71,12 +71,6 @@ internal static class PremiumExperienceDiagnostics
             check("Ambient example is rendered",Diagnostics.SettingsExamples(window).Any(c=>c.Section=="Ambient light" && c.ActualWidth>0 && c.ActualHeight>0));Capture(window,"settings-ambience");
             Navigate("Motion");await Task.Delay(60);check("Motion exposes interaction feedback",Diagnostics.Descendants(window).OfType<ComboBox>().Any(c=>AutomationProperties.GetName(c)=="Interaction feedback"));
             Navigate("Notifications");await Task.Delay(60);Capture(window,"settings-notifications");check("Notifications exposes presentation and quiet schedule",Diagnostics.Descendants(window).OfType<ComboBox>().Any(c=>AutomationProperties.GetName(c)=="Notification animation") && Diagnostics.Descendants(window).OfType<ComboBox>().Any(c=>AutomationProperties.GetName(c)=="Quiet hours start"));
-            Navigate("AI");await Task.Delay(60);
-            var presets=Diagnostics.Descendants(window).OfType<ComboBox>().Single(c=>ReferenceEquals(c.ItemsSource,AssistantProviderCatalog.Presets));Diagnostics.Descendants(window).OfType<AssistantProviderSettings>().Single().RevealSetupTarget(presets);presets.SelectedItem="Hermes Agent";
-            Diagnostics.Descendants(window).OfType<Button>().Single(b=>AutomationProperties.GetName(b)=="Add provider").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));await Task.Delay(60);
-            check("Hermes preset fills its agent alias and local gateway",app.Assistant.Options.Providers.Any(p=>p.Backend=="Hermes" && p.Model=="hermes-agent" && p.BaseUrl.Contains(":8642/v1/")));
-            window.OpenAiHermesSettings();await Task.Delay(100);
-            check("Hermes connection UI distinguishes backend permissions",Diagnostics.Descendants(window).OfType<TextBlock>().Any(t=>t.IsVisible && t.Text.Contains("skills, memory, tools and permissions")));Capture(window,"settings-hermes");
         }
         finally{window.Close();}
 
@@ -99,7 +93,6 @@ internal static class PremiumExperienceDiagnostics
             card=Field<Border>("noticeCard");check(animation+" starts a finite notification entrance",!Motion.Enabled || card.HasAnimatedProperties || card.RenderTransform.HasAnimatedProperties);await Task.Delay(420);Capture(island,"notification-"+animation.Replace(' ','-').ToLowerInvariant(),true);
         }
         s.ReduceMotion=true;app.ChangeSettings();island.Collapse();app.Notifications.Clear();
-        check("Fixtures keep microphone and screen sharing inactive",!app.Assistant.VoiceConnected && !app.Assistant.Desktop.Sharing);
         File.WriteAllText(Path.Combine(directory,"capture-notes.txt"),"Original drawn covers and synthetic messages only. No real Hermes gateway request, API key, microphone, clipboard or screen capture. Scaled WPF raster exports do not replace physical monitor DPI testing.");
     }
 }

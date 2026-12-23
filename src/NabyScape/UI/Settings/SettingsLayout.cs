@@ -16,7 +16,7 @@ public sealed partial class SettingsWindow
     {
         "Home"=>"nav-launch","Appearance"=>"image","Ambience"=>"sun","Motion"=>"nav-focus","Layout"=>"screen","Visibility"=>"eye",
         "Controls"=>"mouse","Content"=>"nav-tools","Audio"=>"nav-media","Clipboard"=>"clipboard","Weather"=>"weather","System"=>"nav-status",
-        "Launch"=>"link","AI"=>"chat","Notifications"=>"bell",_=>"nav-settings"
+        "Launch"=>"link","Notifications"=>"bell",_=>"nav-settings"
     };
     // Plain-language purpose of each section, shown under its title.
     private static readonly Dictionary<string,string> SectionHints=new()
