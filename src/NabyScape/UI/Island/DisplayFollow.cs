@@ -75,20 +75,21 @@ public sealed partial class OverlayWindow
         if(!pointerCheck.IsEnabled){followPolicy.Reset();ResolveFollow(true);pointerCheck.Start();}
     }
     private bool HiddenTuckHover=>IsTucked && app.Settings.TuckEdge==0 && !userHidden;
-    private void CheckHiddenTuckEdge()
+    private void CheckHiddenTuckEdge(){if(HiddenEdgeHit())HoverTuckedEdge();}
+    // With no sliver left on screen the pointer is matched against the edge itself.
+    private bool HiddenEdgeHit()
     {
-        if(!HiddenTuckHover || !Native.CursorPoint(out var point))return;
+        if(!HiddenTuckHover || !Native.CursorPoint(out var point))return false;
         var screen=IslandScreen;double scale=Native.Scale(screen);var b=app.Settings.DockEdge=="Top"?screen.Bounds:screen.WorkingArea;
         double center=b.Left+(b.Width-app.Settings.Width*scale)*app.Settings.Horizontal/100+app.Settings.Width*scale/2;
         double cy=b.Top+(b.Height-app.Settings.Height*scale)*app.Settings.DockVertical/100+app.Settings.Height*scale/2;
-        bool hit=app.Settings.DockEdge switch
+        return app.Settings.DockEdge switch
         {
             "Left"=>Math.Abs(point.X-b.Left)<3 && Math.Abs(point.Y-cy)<app.Settings.Height*scale/2,
             "Right"=>Math.Abs(point.X-(b.Right-1))<3 && Math.Abs(point.Y-cy)<app.Settings.Height*scale/2,
             "Bottom"=>Math.Abs(point.Y-(b.Bottom-1))<3 && Math.Abs(point.X-center)<app.Settings.Width*scale/2,
             _=>Math.Abs(point.Y-b.Top)<3 && Math.Abs(point.X-center)<app.Settings.Width*scale/2
         };
-        if(hit)RevealTuckedPreview();
     }
     private void StopFollowSlide(){followSlide.Stop();followClock.Stop();followMoving=false;}
     private bool FollowInteraction=>followMoving || mediaControls?.IsOpen==true || MinimalWidgets.MenuOpen(this) || fileDragActive || PeekInteractionActive || IsMouseOver || IsKeyboardFocusWithin || Mouse.Captured!=null || Mouse.LeftButton==MouseButtonState.Pressed || Mouse.RightButton==MouseButtonState.Pressed || app.Windows.Cast<Window>().Any(w=>w.IsKeyboardFocusWithin && Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase);

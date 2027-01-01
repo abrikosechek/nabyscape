@@ -217,6 +217,7 @@
   "HideMaximized": true,
   "AlwaysTucked": false,
   "TuckEdge": 2,
+  "TuckHoverDelayMs": 2000,
   "TuckHotkeyEnabled": true,
   "TuckHotkeyKey": "T",
   "TuckHotkeyModifiers": "Ctrl+Alt",

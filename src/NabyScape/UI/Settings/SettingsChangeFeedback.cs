@@ -16,7 +16,7 @@ internal static class SettingsChangeFeedback
         ["ExcludeBrowserMedia"]="Exclude browser media sessions",["MediaFollowsPlayback"]="Switch to the app that starts playing",
         ["AmbientStrength"]="Ambient intensity",["AutoCheckUpdates"]="Automatic update checks",
         ["AutoDownloadUpdates"]="Automatic update downloads",["Width"]="Closed dock width",
-        ["Height"]="Closed dock height",["TuckEdge"]="Tucked edge height",["Widgets"]="Widgets & order",
+        ["Height"]="Closed dock height",["TuckEdge"]="Tucked edge height",["TuckHoverDelayMs"]="Reveal delay at the edge",["Widgets"]="Widgets & order",
         ["HoverViews"]="Hover pages",["Tools"]="Tools & order",["Shortcuts"]="Shortcuts",
         ["Performance"]="Animation performance",["AutoStart"]="Start with Windows",["SettingsShowAll"]="Show all settings"
     };

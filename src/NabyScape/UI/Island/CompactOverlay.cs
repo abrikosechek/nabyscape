@@ -72,9 +72,10 @@ public sealed partial class OverlayWindow
             // delay immediately, without constructing controls on the input path.
             if(!DiagnosticRun && !app.Quitting && app.Settings.HoverPeek && app.Settings.CompactLayout)EnsurePeekDeck();
         }));
-        root.MouseEnter+=(_,_)=>{if(DiagnosticRun)return;if(IsTucked){RevealTuckedPreview();return;}leaveDelay.Stop();if(peeking){automaticPreview=false;activityDismiss.Stop();if(!peekDetailed)PromotePeek();}else{previewKind=activityTitle=activityDetail="";}if(HoverCanOpen)hoverDelay.Start();};
+        tuckDwell.Tick+=(_,_)=>TuckDwellTick();Closed+=(_,_)=>tuckDwell.Stop();
+        root.MouseEnter+=(_,_)=>{if(DiagnosticRun)return;if(IsTucked){HoverTuckedEdge();return;}leaveDelay.Stop();if(peeking){automaticPreview=false;activityDismiss.Stop();if(!peekDetailed)PromotePeek();}else{previewKind=activityTitle=activityDetail="";}if(HoverCanOpen)hoverDelay.Start();};
         // MouseEnter fires once per visit. If that attempt did not open the island, the next movement tries again.
-        root.MouseMove+=(_,_)=>{if(DiagnosticRun || hoverBlocked || hoverDelay.IsEnabled || peeking || expanded)return;if(IsTucked)RevealTuckedPreview();else if(HoverCanOpen)hoverDelay.Start();};
+        root.MouseMove+=(_,_)=>{if(DiagnosticRun || hoverBlocked || hoverDelay.IsEnabled || peeking || expanded)return;if(IsTucked)HoverTuckedEdge();else if(HoverCanOpen)hoverDelay.Start();};
         root.MouseLeave+=(_,_)=>{if(DiagnosticRun)return;hoverBlocked=false;hoverDelay.Stop();if(peeking || TuckRequested)leaveDelay.Start();};
         hoverDelay.Tick+=(_,_)=>
         {

@@ -17,6 +17,7 @@ public sealed partial class SettingsWindow
         ["Infer completed arrivals in a download folder"]="Opt-in folder watcher: ignores existing files and waits for a readable final name with stable size for two seconds. It cannot prove browser completion.",
         ["Always tucked"]="Keeps a small top edge visible until you hover; for example keep music out of the way while working.",
         ["Tucked edge height"]="Choose 0–12 layout pixels. Zero hides the dock completely; screen-edge hover and the tuck shortcut bring it back.",
+        ["Reveal delay at the edge"]="How long the pointer has to stay at the edge before the hidden island comes out, up to 3 seconds. Zero reveals it at once; a click on the sliver never waits.",
         ["Enable tuck shortcut"]="Ctrl+Alt+T tucks the island; press again to release the manual latch to automatic rules.",
         ["Black glass"]="Adds a dark gradient and soft reflections to the island.",
         ["Color from album artwork"]="Tints the open media panel using the current cover.",
