@@ -72,7 +72,7 @@ public sealed partial class OverlayWindow
     private void ApplyEnvironmentTuck(){if(TuckRequested && !userHidden && !expanded && !peeking)SetTucked(true);else if(!TuckRequested)SetTucked(false);}
     private void SetTucked(bool value)
     {
-        bool changed=tucked!=value;tucked=value;ConfigureDisplayFollow();UpdateAmbientMotion();
+        bool changed=tucked!=value;tucked=value;ConfigureDisplayFollow();UpdateAmbientMotion();System.Windows.Controls.ToolTipService.SetIsEnabled(compact,!value);
         double destination=value?0:FloatGap,destinationX=0;
         if(value)
         {
@@ -102,6 +102,22 @@ public sealed partial class OverlayWindow
         else SlideTuck(value?app.Settings.AnimationMs:OpenMs);
         if(changed && !value)ConfigureLiveActivity();
         if(changed && !value)RefreshIdleDock();
+    }
+    // A hidden island waits for the pointer to stay at its edge, so passing by on the way to a tab or a title
+    // bar does not open it. A click on the sliver still opens at once.
+    private readonly System.Windows.Threading.DispatcherTimer tuckDwell=new(){Interval=TimeSpan.FromMilliseconds(50)};
+    private long tuckDwellStart;
+    private void HoverTuckedEdge()
+    {
+        if(tuckDwell.IsEnabled || swipeGuard || !AutoTuckPolicy.CanHover(userHidden,TuckRequested,tucked))return;
+        if(app.Settings.TuckHoverDelayMs<=0){RevealTuckedPreview();return;}
+        tuckDwellStart=Environment.TickCount64;tuckDwell.Start();
+    }
+    private void TuckDwellTick()
+    {
+        if(swipeGuard || !AutoTuckPolicy.CanHover(userHidden,TuckRequested,tucked) || !(PointerInside() || HiddenEdgeHit())){tuckDwell.Stop();return;}
+        if(Environment.TickCount64-tuckDwellStart<app.Settings.TuckHoverDelayMs)return;
+        tuckDwell.Stop();RevealTuckedPreview();
     }
     internal void RevealTuckedPreview()
     {

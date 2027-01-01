@@ -15,6 +15,7 @@
     "HideMaximized": true,
     "AlwaysTucked": false,
     "TuckEdge": 2,
+    "TuckHoverDelayMs": 2000,
     "Preset": "Mac",
     "Width": 400,
     "Height": 41,

@@ -103,6 +103,7 @@ public sealed partial class Settings
     public bool HideMaximized { get; set; }
     public bool AlwaysTucked {get;set;}
     public double TuckEdge {get;set;}=6;
+    public int TuckHoverDelayMs {get;set;}=2000;
     public bool TuckHotkeyEnabled {get;set;}=true;
     public string TuckHotkeyKey {get;set;}="T";
     public string TuckHotkeyModifiers {get;set;}="Ctrl+Alt";
@@ -145,6 +146,7 @@ public sealed partial class Settings
         DownloadsFolder??="";
         static double Clamp(double value,double min,double max,double fallback) => double.IsFinite(value) ? Math.Clamp(value,min,max) : fallback;
         TuckEdge=Clamp(TuckEdge,0,12,6);
+        TuckHoverDelayMs=(int)Math.Round(Math.Clamp(TuckHoverDelayMs,0,3000)/100.0)*100;
         if(TuckHotkeyKey==null || TuckHotkeyKey.Length!=1 || TuckHotkeyKey[0]<'A' || TuckHotkeyKey[0]>'Z')TuckHotkeyKey="T";
         if(TuckHotkeyModifiers is not ("Ctrl+Alt" or "Ctrl+Shift" or "Alt+Shift"))TuckHotkeyModifiers="Ctrl+Alt";
         Width=ClampClosedWidth(Width); Height=Clamp(Height,28,72,32); Radius=Clamp(Radius,0,40,16);
